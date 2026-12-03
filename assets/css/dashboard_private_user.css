@@ -1,0 +1,219 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #FAFAFA;
+    margin: 0;
+    color: #111827;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* CONTAINER UTAMA (Membuat halaman ke tengah) */
+.main-content {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+/* TOMBOL KEMBALI */
+.btn-back {
+    color: #6B7280;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 24px;
+    font-size: 14px;
+    font-weight: 500;
+}
+.btn-back i { 
+    margin-right: 8px; 
+}
+
+/* TYPOGRAPHY */
+.dashboard-title { 
+    font-size: 24px; 
+    font-weight: 700; 
+    margin: 0 0 6px 0; 
+    color: #111827; 
+}
+
+.dashboard-subtitle { 
+    color: #6B7280; 
+    font-size: 14px; 
+    margin: 0 0 40px 0; 
+}
+
+h3 { 
+    font-size: 16px; 
+    font-weight: 700; 
+    margin: 32px 0 16px 0; 
+    color: #111827; 
+}
+
+/* KARTU KONTEN (CARD BOX) */
+.card-box {
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 24px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.01);
+    margin-bottom: 20px;
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.booking-id { 
+    font-weight: 700; 
+    font-size: 16px; 
+    margin-bottom: 6px; 
+    color: #111827; 
+}
+
+.booking-date { 
+    color: #6B7280; 
+    font-size: 13px; 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+}
+
+/* BADGES STATUS */
+.badge-confirm {
+    background: #E2E8F0; /* Abu-abu lembut sesuai mockup */
+    color: #64748B;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 11px;
+}
+
+.badge-proses {
+    background: #FFEDD5; /* Oranye pastel */
+    color: #D97706;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* GRID INFO (Menyusun Nama, Telp, Kamar, Harga ke Samping) */
+.grid-info {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+/* Responsif untuk HP agar grid tidak berantakan */
+@media (max-width: 600px) {
+    .grid-info { 
+        grid-template-columns: repeat(2, 1fr); 
+    }
+}
+
+.info-label { 
+    font-size: 11px; 
+    color: #9CA3AF; 
+    margin-bottom: 4px;
+}
+
+.info-value { 
+    font-weight: 600; 
+    font-size: 13px; 
+    color: #111827; 
+}
+
+.price-value { 
+    color: #3B82F6; /* Warna biru harga sesuai mockup baru */
+}
+
+/* TOMBOL TAMBAHKAN PENGADUAN */
+.btn-complaint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #F3F4F6;
+    color: #4B5563;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    border: 1px solid #E5E7EB;
+    transition: background 0.2s;
+}
+
+.btn-complaint:hover {
+    background: #E5E7EB;
+}
+
+/* SECTION DETAIL KELUHAN */
+.keluhan-title { 
+    font-weight: 700; 
+    font-size: 15px; 
+    color: #111827; 
+}
+
+.keluhan-room { 
+    color: #6B7280; 
+    font-size: 12px; 
+    margin: 6px 0 12px 0; 
+    display: flex; 
+    align-items: center; 
+    gap: 6px; 
+}
+
+.keluhan-desc { 
+    font-size: 13px; 
+    color: #374151; 
+    margin-bottom: 16px; 
+    line-height: 1.5; 
+}
+
+.keluhan-date { 
+    font-size: 11px; 
+    color: #9CA3AF; 
+}
+
+/* KOTAK STATE DATA KOSONG (EMPTY STATE) */
+.card-empty {
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 24px;
+    background: #ffffff;
+    margin-bottom: 20px;
+}
+
+.empty-text {
+    color: #4B5563;
+    font-size: 14px;
+    font-weight: 400;
+
+    margin: 0;
+    text-align: left; /* Mengikuti mockup baru, rata kiri */
+    text-align: center; /* Membuat teks kosong berada di tengah card */
+    padding: 16px 0;
+}
+
+.badge-menunggu {
+    background: #FEE2E2; /* Merah muda lembut */
+    color: #991B1B;      /* Teks merah tua */
+    padding: 6px 16px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-selesai {
+    background: #D1FAE5; /* Hijau muda lembut */
+    color: #065F46;      /* Teks hijau tua */
+    padding: 6px 16px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+}

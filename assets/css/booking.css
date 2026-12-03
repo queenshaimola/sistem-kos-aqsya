@@ -1,0 +1,290 @@
+/* Container */
+.booking-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px 40px;
+}
+
+.booking-card {
+    background: #fff;
+    border: 1px solid #EAEAEA;
+    border-radius: 12px;
+    padding: 32px;
+    margin-top: 24px;
+}
+
+.booking-card-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 4px;
+}
+
+.booking-card-subtitle {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 24px;
+}
+
+/* Info Box */
+.room-info-box {
+    background: #F0F6FA;
+    border: 1px solid #83A6C4;
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+}
+
+.room-info-left h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #111;
+    margin-bottom: 4px;
+}
+
+.room-info-left p {
+    font-size: 14px;
+    color: #666;
+}
+
+.room-info-right {
+    text-align: right;
+}
+
+.room-info-right h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #83A6C4;
+    margin-bottom: 4px;
+}
+
+.room-info-right p {
+    font-size: 13px;
+    color: #666;
+}
+
+/* Section Title */
+.section-heading {
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 600;
+    color: #111;
+    margin-bottom: 16px;
+}
+
+.section-heading svg {
+    margin-right: 8px;
+    color: #83A6C4;
+}
+
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.input-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.input-group input, .input-group select {
+    padding: 12px 16px;
+    border: 1px solid #E0E0E0;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    font-family: 'Inter', sans-serif;
+}
+
+.input-group input:focus, .input-group select:focus {
+    border-color: #83A6C4;
+}
+
+.btn-primary {
+    width: 100%;
+    background-color: #83A6C4;
+    color: #fff;
+    border: none;
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: #6C91B0;
+}
+
+
+.payment-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 32px;
+    margin-top: 24px;
+}
+
+
+.payment-method {
+    border: 1px solid #E0E0E0;
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    cursor: pointer;
+}
+
+.payment-method.active {
+    border-color: #83A6C4;
+}
+
+.payment-method input {
+    margin-right: 16px;
+}
+
+.payment-method-info h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #111;
+    margin-bottom: 4px;
+}
+
+.payment-method-info p {
+    font-size: 13px;
+    color: #888;
+}
+
+
+.bank-details-box {
+    background: #F0F6FA;
+    border: 1px solid #83A6C4;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+    margin-bottom: 32px;
+}
+
+.bank-details-box h4 {
+    color: #83A6C4;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.bank-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.bank-item .bank-name {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+.bank-item .bank-acc {
+    font-size: 14px;
+    font-weight: 600;
+    color: #111;
+}
+
+
+.upload-box {
+    border: 2px dashed #E0E0E0;
+    background: #F9F9F9;
+    border-radius: 8px;
+    padding: 40px 20px;
+    text-align: center;
+    margin-bottom: 32px;
+    cursor: pointer;
+}
+
+.upload-box svg {
+    color: #888;
+    margin-bottom: 12px;
+}
+
+.upload-box p {
+    font-size: 14px;
+    color: #666;
+}
+
+.upload-box p span {
+    color: #83A6C4;
+    font-weight: 600;
+}
+
+.upload-box .hint {
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 8px;
+}
+
+
+.summary-card {
+    background: #fff;
+    border: 1px solid #EAEAEA;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.summary-card h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 24px;
+}
+
+.summary-item {
+    margin-bottom: 16px;
+}
+
+.summary-item .label {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+.summary-item .value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #111;
+}
+
+.summary-divider {
+    height: 1px;
+    background: #EAEAEA;
+    margin: 20px 0;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.summary-row.total {
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.summary-row.total .val {
+    color: #83A6C4;
+}
