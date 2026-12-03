@@ -51,7 +51,10 @@ $result = mysqli_query($koneksi, $sql);
 
 // Query untuk mengambil riwayat sewa kamar dan sisa harinya
 $sql_riwayat = "SELECT 
-                 IFNULL(t.tgl_masuk, p.tgl_pesan) as tgl_mulai,
+                    k.nomor_kamar,
+                    tk.nama_tipe,
+                    c.nama,
+                    IFNULL(t.tgl_masuk, p.tgl_pesan) as tgl_mulai,
                     DATE_ADD(IFNULL(t.tgl_masuk, p.tgl_pesan), INTERVAL t.periode MONTH) as tgl_habis,
                     DATEDIFF(DATE_ADD(IFNULL(t.tgl_masuk, p.tgl_pesan), INTERVAL t.periode MONTH), CURRENT_DATE()) as sisa_hari,
                     p.status_pesanan
