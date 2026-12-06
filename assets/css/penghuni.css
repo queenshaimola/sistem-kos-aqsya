@@ -1,73 +1,74 @@
-/* Ambil variabel dari Dashboard */
 :root {
-    --bg-main: #F3E3D0;
+    --bg-main: #F8FAFC;
     --accent-blue: #81A6C6;
-    --light-blue: #AACDDC;
+    --primary-blue: #5B8FB9;
+    --light-blue: #EFF6FF;
+    --border-soft: #E5E7EB;
     --white: #FFFFFF;
-    --radius-panel: 35px; 
+    --radius-panel: 16px;
 }
 
-body { 
-    font-family: 'Inter', sans-serif; 
-    background-color: var(--bg-main); 
+body {
+    font-family: 'Inter', sans-serif;
+    background: #F8FAFC;
+    background-color: var(--bg-main);
+    color: #111827;
     margin: 0;
 }
 
-.dashboard-wrapper { 
-    display: flex; 
-    min-height: 100vh; 
+.dashboard-wrapper {
+    display: flex;
+    min-height: 100vh;
     width: 100%;
 }
 
-
-/* MAIN CONTENT FIX: Dipaksa memenuhi sisa layar secara lega */
-.main-content { 
+.main-content {
     flex-grow: 1;
-    padding: 40px 50px; 
+    padding: 36px 42px;
     box-sizing: border-box;
     overflow-x: hidden;
 }
 
-/* Header Styling - Kasih jarak ke bawah */
-.main-content header { 
-    margin-bottom: 35px; 
+.main-content header {
+    margin-bottom: 28px;
 }
-.header-title h1 { font-size: 32px; font-weight: 700; color: #333; margin: 0; }
-.header-title p { color: #888; font-size: 14px; margin-top: 5px; margin-bottom: 0; }
+.header-title h1 { font-size: 28px; font-weight: 700; color: #111827; margin: 0; letter-spacing: -0.02em; }
+.header-title p { color: #6B7280; font-size: 14px; margin-top: 4px; margin-bottom: 0; }
 
-/* FIX KUNCI: Search Box standalone (Kombinasi form & box) */
 .search-box {
     background: var(--white);
-    padding: 14px 20px;
-    border-radius: 15px;
+    padding: 11px 16px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     width: 100%;
-    max-width: 450px; /* Biar kotak search gak kemana-mana panjangnya */
-    margin-bottom: 30px; /* INI YANG BIKIN JARAK KETABEL JADI LEGA REKK */
-    border: 1px solid #E5E7EB;
+    max-width: 420px;
+    margin-bottom: 24px;
+    border: 1px solid #E2E8F0;
     box-sizing: border-box;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
 }
 
 .search-box i {
-    color: #81A6C6;
+    color: var(--primary-blue);
 }
 
 .search-box input {
     border: none;
     outline: none;
-    margin-left: 12px;
+    margin-left: 10px;
     width: 100%;
     font-size: 14px;
     background: transparent;
+    color: #111827;
 }
 
-/* TABLE PANEL */
 .table-container {
     background: var(--white);
-    padding: 35px;
-    border-radius: var(--radius-panel); 
-    box-shadow: 0 4px 20px rgba(0,0,0,0.01);
+    padding: 24px 28px;
+    border-radius: var(--radius-panel);
+    border: 1px solid var(--border-soft);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
     width: 100%;
     box-sizing: border-box;
 }
@@ -75,60 +76,63 @@ body {
 .kamar-table {
     width: 100%;
     border-collapse: collapse;
-    table-layout: fixed; /* Memaksa kolom patuh pada persentase */
+    table-layout: fixed;
 }
 
-/* Jatah lebar kolom biar nama panjang gak ngerusak layout sebelah */
-.kamar-table th:nth-child(1), .kamar-table td:nth-child(1) { width: 25%; } /* Nama */
-.kamar-table th:nth-child(2), .kamar-table td:nth-child(2) { width: 12%; } /* Kamar */
-.kamar-table th:nth-child(3), .kamar-table td:nth-child(3) { width: 19%; } /* Kontak HP */
-.kamar-table th:nth-child(4), .kamar-table td:nth-child(4) { width: 19%; } /* Kontak Keluarga */
-.kamar-table th:nth-child(5), .kamar-table td:nth-child(5) { width: 15%; } /* Tgl Masuk */
-.kamar-table th:nth-child(6), .kamar-table td:nth-child(6) { width: 10%; } /* Aksi */
+.kamar-table th:nth-child(1), .kamar-table td:nth-child(1) { width: 25%; }
+.kamar-table th:nth-child(2), .kamar-table td:nth-child(2) { width: 12%; }
+.kamar-table th:nth-child(3), .kamar-table td:nth-child(3) { width: 19%; }
+.kamar-table th:nth-child(4), .kamar-table td:nth-child(4) { width: 19%; }
+.kamar-table th:nth-child(5), .kamar-table td:nth-child(5) { width: 15%; }
+.kamar-table th:nth-child(6), .kamar-table td:nth-child(6) { width: 10%; }
 
 .kamar-table th {
     text-align: left;
-    padding: 15px;
-    font-size: 14px;
-    font-weight: 600;
-    color: #333;
-    border-bottom: 2px solid #F3F4F6;
+    padding: 14px 15px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #64748B;
+    background: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
 }
 
 .kamar-table td {
-    padding: 20px 15px;
+    padding: 18px 15px;
     font-size: 14px;
-    color: #444;
-    border-bottom: 1px solid #F3F4F6;
+    color: #374151;
+    border-bottom: 1px solid #F1F5F9;
     vertical-align: middle;
-    word-wrap: break-word; /* Otomatis enter ke bawah kalau nama kepanjangan */
+    word-wrap: break-word;
 }
 
-/* Badges Status */
+.kamar-table tbody tr:hover {
+    background: #F8FAFC;
+}
+
 .badge-kamar {
     display: inline-block;
-    padding: 6px 12px;
+    padding: 5px 12px;
     background-color: #E0F2FE;
-    color: #0284C7;
-    border-radius: 6px;
-    font-weight: 500;
+    color: #0369A1;
+    border-radius: 8px;
+    font-weight: 600;
 }
 
 .status-active {
-    padding: 6px 15px;
-    border-radius: 20px;
-    font-size: 11px;
+    padding: 5px 14px;
+    border-radius: 99px;
+    font-size: 12px;
     font-weight: 600;
-    background: #E8F0FE; 
-    color: #1967D2;
+    background: #E0F2FE;
+    color: #0369A1;
 }
 
-/* Action Buttons */
-.action-btns a { 
-    margin-right: 12px; 
-    text-decoration: none; 
-    font-size: 16px; 
+.action-btns a {
+    margin-right: 12px;
+    text-decoration: none;
+    font-size: 16px;
 }
-.action-btns .btn-edit { color: #81A6C6; }
-.action-btns .btn-delete { color: #ff5252; }
-
+.action-btns .btn-edit { color: var(--primary-blue); }
+.action-btns .btn-delete { color: #EF4444; }
