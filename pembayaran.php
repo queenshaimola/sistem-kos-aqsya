@@ -1,11 +1,12 @@
 <?php
 session_start();
 include "koneksi.php";
+include "includes/notifikasi.php";
 /** @var mysqli $koneksi */
 
-$id_pesanan = (int)($_GET['id_pesanan'] ?? 0);
+$id_pesanan = (int)($_GET['id_pesanan'] ?? $_POST['id_pesanan'] ?? 0);
 
-// Tangkap data dari form booking
+// Default values
 $nama            = $_POST['nama'] ?? 'Guest';
 $no_ktp          = $_POST['no_ktp'] ?? '';
 $no_hp           = $_POST['no_hp'] ?? '';
@@ -13,43 +14,101 @@ $alamat          = $_POST['alamat'] ?? '';
 $jenis_kelamin   = $_POST['jenis_kelamin'] ?? '';
 $kontak_keluarga = $_POST['kontak_keluarga'] ?? '';
 $tgl_masuk       = $_POST['tgl_masuk'] ?? date('Y-m-d');
-$periode         = (int)($_POST['periode'] ?? 1);
+$periode         = max(1, (int)($_POST['periode'] ?? 1));
 $harga_satuan    = (int)($_POST['harga_satuan'] ?? 0);
 $id_tipe         = $_POST['id_tipe'] ?? '';
+$id_kamar        = '';
+$nama_kamar_lengkap = "Kamar Belum Tersedia";
+$total_bayar     = $harga_satuan * $periode;
+$back_url        = "booking.php";
 
-// Hitung total bayar
-$total_bayar    = $harga_satuan * $periode;
+if ($id_pesanan > 0) {
+  $order = q_row(q(
+    $koneksi,
+    "SELECT p.id_pesanan, p.no_ktp, p.id_kamar, p.tgl_pesan, p.status_pesanan,
+            c.id_user, c.nama, c.no_hp, c.alamat, c.jenis_kelamin, c.kontak_keluarga,
+            k.nomor_kamar, k.id_tipe,
+            tk.nama_tipe, tk.harga,
+            t.tgl_masuk, t.periode, t.jml_bayar, t.bukti_transaksi, t.status_transaksi
+     FROM pesanan p
+     JOIN customer c ON p.no_ktp = c.no_ktp
+     JOIN kamar k ON p.id_kamar = k.id_kamar
+     JOIN tipe_kamar tk ON k.id_tipe = tk.id_tipe
+     LEFT JOIN transaksi t ON p.id_pesanan = t.id_pesanan
+     WHERE p.id_pesanan = ?
+     LIMIT 1",
+    'i',
+    $id_pesanan
+  ));
+
+  if (!$order) {
+    set_flash_notif('Data pesanan tidak ditemukan.', 'error');
+    header("Location: user/dashboard_private_user.php");
+    exit;
+  }
+
+  if (isset($_SESSION['id_user']) && ($_SESSION['akses'] ?? '') !== 'admin' && (int)$order['id_user'] !== (int)$_SESSION['id_user']) {
+    set_flash_notif('Anda tidak memiliki akses ke pesanan ini.', 'error');
+    header("Location: user/dashboard_private_user.php");
+    exit;
+  }
+
+  $nama               = $order['nama'] ?? 'User';
+  $no_ktp             = $order['no_ktp'] ?? '';
+  $no_hp              = $order['no_hp'] ?? '';
+  $alamat             = $order['alamat'] ?? '';
+  $jenis_kelamin      = $order['jenis_kelamin'] ?? '';
+  $kontak_keluarga    = $order['kontak_keluarga'] ?? '';
+  $tgl_masuk          = (!empty($order['tgl_masuk']) && $order['tgl_masuk'] !== '0000-00-00') ? $order['tgl_masuk'] : ($order['tgl_pesan'] ?: date('Y-m-d'));
+  $periode            = max(1, (int)($order['periode'] ?? 1));
+  $harga_satuan       = (int)($order['harga'] ?? 0);
+  $total_bayar        = ((int)($order['jml_bayar'] ?? 0) > 0) ? (int)$order['jml_bayar'] : ($harga_satuan * $periode);
+  $id_kamar           = (string)$order['id_kamar'];
+  $id_tipe            = (string)$order['id_tipe'];
+  $nama_kamar_lengkap = $order['nama_tipe'] . " - " . $order['nomor_kamar'];
+  $back_url           = "user/dashboard_private_user.php";
+} else {
+  $id_kamar_post = $_POST['id_kamar'] ?? '';
+  if (!empty($id_kamar_post)) {
+    $detail = q_row(q(
+      $koneksi,
+      "SELECT kamar.id_kamar, kamar.nomor_kamar, tipe_kamar.nama_tipe, tipe_kamar.harga
+       FROM kamar
+       JOIN tipe_kamar ON kamar.id_tipe = tipe_kamar.id_tipe
+       WHERE kamar.id_kamar = ?
+       LIMIT 1",
+      'i',
+      (int)$id_kamar_post
+    ));
+  } elseif (!empty($id_tipe)) {
+    $detail = q_row(q(
+      $koneksi,
+      "SELECT kamar.id_kamar, kamar.nomor_kamar, tipe_kamar.nama_tipe, tipe_kamar.harga
+       FROM kamar
+       JOIN tipe_kamar ON kamar.id_tipe = tipe_kamar.id_tipe
+       WHERE kamar.id_tipe = ? AND kamar.status_kamar = 'kosong'
+       LIMIT 1",
+      'i',
+      (int)$id_tipe
+    ));
+  } else {
+    $detail = null;
+  }
+
+  if ($detail) {
+    $id_kamar = $detail['id_kamar'];
+    if ($harga_satuan <= 0) {
+      $harga_satuan = (int)$detail['harga'];
+      $total_bayar = $harga_satuan * $periode;
+    }
+    $nama_kamar_lengkap = $detail['nama_tipe'] . " - " . $detail['nomor_kamar'];
+  }
+}
 
 // Hitung tanggal check-out otomatis (tambah bulan sesuai periode)
-$date           = new DateTime($tgl_masuk);
+$date       = new DateTime($tgl_masuk);
 $date->modify("+$periode month");
-$tgl_keluar     = $date->format('d-m-Y');
-
-$id_kamar_post = $_POST['id_kamar'] ?? '';
-if (!empty($id_kamar_post)) {
-  $id_kamar_safe = mysqli_real_escape_string($koneksi, $id_kamar_post);
-  $query_detail = mysqli_query($koneksi, "SELECT kamar.id_kamar, kamar.nomor_kamar, tipe_kamar.nama_tipe
-                                            FROM kamar
-                                            JOIN tipe_kamar ON kamar.id_tipe = tipe_kamar.id_tipe
-                                            WHERE kamar.id_kamar = '$id_kamar_safe'
-                                            LIMIT 1");
-} else {
-  $query_detail = mysqli_query($koneksi, "SELECT kamar.id_kamar, kamar.nomor_kamar, tipe_kamar.nama_tipe
-                                            FROM kamar
-                                            JOIN tipe_kamar ON kamar.id_tipe = tipe_kamar.id_tipe
-                                            WHERE kamar.id_tipe = '$id_tipe' AND kamar.status_kamar = 'kosong'
-                                            LIMIT 1");
-}
-$detail = mysqli_fetch_assoc($query_detail);
-
-// Validasi biar gak error "offset on null" kalau data kamar di DB beneran kosong
-if ($detail) {
-  $id_kamar = $detail['id_kamar'];
-  $nama_kamar_lengkap = $detail['nama_tipe'] . " - " . $detail['nomor_kamar'];
-} else {
-  $id_kamar = '';
-  $nama_kamar_lengkap = "Kamar Belum Tersedia";
-}
+$tgl_keluar = $date->format('d-m-Y');
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -66,18 +125,22 @@ if ($detail) {
 </head>
 
 <body>
+  <?php render_flash_notif(); ?>
   <div class="dashboard-user1">
-    <header class="detail-header">
-      <div class="logo-area">
+    <header class="detail-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <a href="index.php" class="logo-area" style="text-decoration: none; display: flex; align-items: center;">
         <div class="key">
           <img src="assets/img/key.png" alt="Logo" style="width: 24px; height: 24px; filter: brightness(0) invert(1);">
         </div>
         <h1 class="logo-text">Kos Aqsya Residence</h1>
-      </div>
+      </a>
+      <?php if (isset($_SESSION['id_user'])) : ?>
+        <?php render_notif_bell($koneksi, $_SESSION['akses'] ?? 'penghuni', (int)$_SESSION['id_user'], ''); ?>
+      <?php endif; ?>
     </header>
 
     <main class="booking-container">
-      <a href="booking.php" class="back-link">
+      <a href="<?php echo htmlspecialchars($back_url); ?>" class="back-link">
         <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <line x1="19" y1="12" x2="5" y2="12"></line>
           <polyline points="12 19 5 12 12 5"></polyline>
@@ -247,7 +310,11 @@ if ($detail) {
 
         // 1. Validasi Maksimal 2MB
         if (fileSize > 2) {
-          alert("Waduh bre, filenya kegedean! Maksimal 2MB ya.");
+          if (window.showAppToast) {
+            window.showAppToast("Ukuran file terlalu besar! Maksimal 2MB.", "error", "Upload Gagal");
+          } else {
+            alert("Ukuran file terlalu besar! Maksimal 2MB.");
+          }
           input.value = ""; // Reset file input
           preUpload.style.display = 'block';
           postUpload.style.display = 'none';

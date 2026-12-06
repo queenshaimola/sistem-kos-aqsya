@@ -1,6 +1,7 @@
 <?php
 session_start();
 include "koneksi.php";
+include "includes/notifikasi.php";
 /**** @var mysqli $koneksi ****/
 
 $data_customer = [];
@@ -16,6 +17,7 @@ $jenis_kelamin   = $_POST['jenis_kelamin'] ?? '';
 $kontak_keluarga = $_POST['kontak_keluarga'] ?? '';
 
 $id_tipe = $_GET['id_tipe'] ?? $_GET['id'] ?? '';
+$id_kamar_req = (int)($_GET['id_kamar'] ?? 0);
 
 // BENAR: Mengambil seluruh unit kamar dari database beserta relasi tipenya
 $query_kamar = mysqli_query($koneksi, "SELECT kamar.*, tipe_kamar.nama_tipe, tipe_kamar.harga 
@@ -53,14 +55,22 @@ $back_link = $is_perpanjang ? "user/dashboard_private_user.php" : ("detail_kamar
 
 if ($is_perpanjang && !empty($data_customer['no_ktp'])) {
   $no_ktp_user = mysqli_real_escape_string($koneksi, $data_customer['no_ktp']);
-  $q_kamar_lama = mysqli_query($koneksi, "SELECT id_kamar FROM kamar WHERE no_ktp = '$no_ktp_user' LIMIT 1");
+  $q_kamar_lama = mysqli_query($koneksi, "SELECT id_kamar, nomor_kamar FROM kamar WHERE no_ktp = '$no_ktp_user' LIMIT 1");
   $data_kamar = mysqli_fetch_assoc($q_kamar_lama);
 } else {
-  $query_kamar = mysqli_query($koneksi, "SELECT * FROM kamar WHERE id_tipe = '$id_tipe' AND status_kamar = 'kosong' LIMIT 1");
-  $data_kamar = mysqli_fetch_assoc($query_kamar);
+  $data_kamar = null;
+  if ($id_kamar_req > 0) {
+    $q_req = mysqli_query($koneksi, "SELECT * FROM kamar WHERE id_kamar = '$id_kamar_req' AND id_tipe = '$id_tipe' AND status_kamar = 'kosong' LIMIT 1");
+    $data_kamar = mysqli_fetch_assoc($q_req);
+  }
+  if (!$data_kamar) {
+    $query_kamar = mysqli_query($koneksi, "SELECT * FROM kamar WHERE id_tipe = '$id_tipe' AND status_kamar = 'kosong' ORDER BY nomor_kamar ASC LIMIT 1");
+    $data_kamar = mysqli_fetch_assoc($query_kamar);
+  }
 }
 
 $id_kamar = $data_kamar['id_kamar'] ?? '';
+$nomor_kamar_pilihan = $data_kamar['nomor_kamar'] ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -77,15 +87,21 @@ $id_kamar = $data_kamar['id_kamar'] ?? '';
 </head>
 
 <body>
+  <?php render_flash_notif(); ?>
   <div class="dashboard-user1">
 
-    <header style="display: flex; align-items: center; padding: 16px 40px; border-bottom: 1px solid #E5E7EB; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
-      <div style="background-color: #81A6C6; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
-        <a href="../index.php" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;">
-          <img src="../assets/img/key.png" alt="Logo" style="width: 18px; filter: brightness(0) invert(1);">
-        </a>
+    <header style="display: flex; align-items: center; justify-content: space-between; padding: 16px 40px; border-bottom: 1px solid #E5E7EB; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
+      <div style="display: flex; align-items: center;">
+        <div style="background-color: #81A6C6; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+          <a href="index.php" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;">
+            <img src="assets/img/key.png" alt="Logo" style="width: 18px; filter: brightness(0) invert(1);">
+          </a>
+        </div>
+        <h1 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #81A6C6; letter-spacing: -0.02em;">Kos Aqsya Residence</h1>
       </div>
-      <h1 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #81A6C6; letter-spacing: -0.02em;">Kos Aqsya Residence</h1>
+      <?php if (isset($_SESSION['id_user'])) : ?>
+        <?php render_notif_bell($koneksi, $_SESSION['akses'] ?? 'penghuni', (int)$_SESSION['id_user'], ''); ?>
+      <?php endif; ?>
     </header>
 
     <main class="booking-container">
@@ -103,7 +119,7 @@ $id_kamar = $data_kamar['id_kamar'] ?? '';
 
         <div class="room-info-box">
           <div class="room-info-left">
-            <h3><?php echo htmlspecialchars($tampil_tipe); ?></h3>
+            <h3><?php echo htmlspecialchars($tampil_tipe); ?><?= $nomor_kamar_pilihan ? ' - Kamar ' . htmlspecialchars($nomor_kamar_pilihan) : ''; ?></h3>
             <p>Kaliwungu</p>
           </div>
           <div class="room-info-right">
@@ -170,11 +186,11 @@ $id_kamar = $data_kamar['id_kamar'] ?? '';
           <div class="form-grid">
             <div class="input-group">
               <label>Tanggal Masuk *</label>
-              <input type="date" name="tgl_masuk" required>
+              <input type="date" name="tgl_masuk" value="<?= date('Y-m-d'); ?>" required>
             </div>
             <div class="input-group">
               <label>Durasi (Bulan) *</label>
-              <select name="periode" required>
+              <select name="periode" id="periodeSelect" required onchange="updateBookingTotal()">
                 <option value="1">1 Bulan</option>
                 <option value="3">3 Bulan</option>
                 <option value="6">6 Bulan</option>
@@ -182,11 +198,24 @@ $id_kamar = $data_kamar['id_kamar'] ?? '';
             </div>
           </div>
 
+          <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 16px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 13.5px; color: #475569; font-weight: 600;">Estimasi Total Pembayaran</span>
+            <strong id="estimasiTotal" style="font-size: 16px; color: #81A6C6;">Rp <?php echo number_format((float)$tampil_harga, 0, ',', '.'); ?></strong>
+          </div>
+
           <button type="submit" class="btn-primary">Ajukan Pemesanan</button>
         </form>
       </div>
     </main>
   </div>
+  <script>
+    function updateBookingTotal() {
+      const harga = <?= (int)$tampil_harga; ?>;
+      const periode = parseInt(document.getElementById('periodeSelect').value || '1', 10);
+      const total = harga * periode;
+      document.getElementById('estimasiTotal').textContent = 'Rp ' + total.toLocaleString('id-ID');
+    }
+  </script>
 </body>
 
 </html>
