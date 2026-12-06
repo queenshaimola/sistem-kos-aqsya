@@ -15,82 +15,33 @@ SELECT * FROM tipe_kamar WHERE id_tipe LIKE '%$search%'OR nama_tipe LIKE '%$sear
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kelola Tipe Kamar - Aqsya Kos</title>
-    <link rel="stylesheet" href="../assets/css/sidebar.css">
-    <link rel="stylesheet" href="../assets/css/tipe_kamar_admin.css">
+    <link rel="stylesheet" href="../assets/css/sidebar.css?v=4">
+    <link rel="stylesheet" href="../assets/css/tipe_kamar_admin.css?v=4">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css?v=4">
 </head>
 
 <body>
     <div class="dashboard-wrapper">
-        <aside class="sidebar-admin" id="sidebar">
-            <div class="sidebar-logo" style="display: flex; align-items: center; padding: 20px 25px;">
-                <i class="fas fa-bars" id="btn-menu" style="cursor: pointer; font-size: 24px; color: #81A6C6; transition: 0.3s;"></i>
-                <span class="logo-text" style="font-weight: bold; margin-left: 15px; color: #81A6C6; font-size: 18px;">Aqsya Kos</span>
-            </div>
-
-                        <nav class="nav-icons">
-                <a href="dashboard_admin.php" class="nav-link">
-                    <i class="fas fa-chart-line"></i>
-                    <span class="menu-text">Dashboard</span>
-                </a>
-
-                <a href="kamar.php" class="nav-link">
-                    <i class="fas fa-key"></i>
-                    <span class="menu-text">Kamar</span>
-                </a>
-
-                <a href="penghuni.php" class="nav-link">
-                    <i class="fas fa-users"></i>
-                    <span class="menu-text">Penghuni</span>
-                </a>
-
-                <a href="pembayaran.php" class="nav-link">
-                    <i class="fas fa-credit-card"></i>
-                    <span class="menu-text">Pembayaran</span>
-                </a>
-
-                <a href="pesanan.php" class="nav-link">
-                    <i class="fas fa-shopping-cart"></i>
-                    <span class="menu-text">Pesanan</span>
-                </a>
-
-                <a href="pengaduan.php" class="nav-link">
-                    <i class="fas fa-exclamation-circle"></i>
-                    <span class="menu-text">Pengaduan</span>
-                </a>
-
-                <a href="laporan.php" class="nav-link">
-                    <i class="fas fa-file-alt"></i>
-                    <span class="menu-text">Laporan</span>
-                </a>
-
-                <a href="tipe_kamar.php" class="nav-link active">
-                    <i class="fas fa-tags"></i>
-                    <span class="menu-text">Tipe Kamar</span>
-                </a>
-
-                <a href="logout.php" class="nav-link">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span class="menu-text">Logout</span>
-                </a>
-            </nav>
-        </aside>
+        <?php include 'sidebar.php'; ?>
 
         <div class="main-content">
-            <header class="header-title">
-                <h1>Kelola Tipe Kamar</h1>
-                <p>Pengelolaan Tipe Kamar dan Tambah Tipe Kamar</p>
+            <header class="header-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                <div>
+                    <h1>Kelola Tipe Kamar</h1>
+                    <p>Pengelolaan Tipe Kamar dan Tambah Tipe Kamar</p>
+                </div>
+                <?php render_notif_bell($koneksi, 'admin', null, '../'); ?>
             </header>
 
             <div class="action-bar">
                 <form method="GET" class="search-box" id="searchForm">
                     <i class="fas fa-search"></i>
-                    <input type="text" name="search" id="searchInput" placeholder="Cari tipe kamar..." value="<?= $_GET['search'] ?? ''; ?>">
+                    <input type="text" name="search" id="searchInput" placeholder="Cari tipe kamar..." value="<?= htmlspecialchars($_GET['search'] ?? ''); ?>">
                 </form>
-                <a href="tambah_tipe_kamar.php" class="btn-tambah" id="btn-tambah-tipe">
+                <button type="button" class="btn-tambah" id="btn-tambah-tipe" onclick="openModalTambahTipe()">
                     <i class="fas fa-plus"></i> Tambah Tipe Kamar
-                </a>
+                </button>
             </div>
 
             <!-- Table Container -->
@@ -123,10 +74,11 @@ SELECT * FROM tipe_kamar WHERE id_tipe LIKE '%$search%'OR nama_tipe LIKE '%$sear
                                     </td>
                                     <td style="vertical-align: middle; text-align: center;">
                                         <div style="display: flex; gap: 15px; justify-content: center; align-items: center;">
-                                            <a href="edit_tipe.php?id=<?= $row['id_tipe']; ?>" style="color: #81A6C6;">
+                                            <a href="javascript:void(0)" style="color: #5B8FB9;" title="Edit Tipe"
+                                               onclick='openModalEditTipe(<?= (int)$row["id_tipe"]; ?>, <?= json_encode((string)$row["nama_tipe"]); ?>, <?= (int)$row["harga"]; ?>, <?= json_encode((string)($row["fasilitas"] ?? "")); ?>)'>
                                                 <i class="fas fa-edit"></i>
                                             </a>
-                                            <a href="hapus_tipe.php?id=<?= $row['id_tipe']; ?>" style="color: #F44336;" onclick="return confirm('Yakin mau hapus tipe ini?')">
+                                            <a href="hapus_tipe.php?id=<?= $row['id_tipe']; ?>" style="color: #EF4444;" onclick="return confirm('Yakin mau hapus tipe ini?')">
                                                 <i class="fas fa-trash"></i>
                                             </a>
                                         </div>
@@ -141,38 +93,93 @@ SELECT * FROM tipe_kamar WHERE id_tipe LIKE '%$search%'OR nama_tipe LIKE '%$sear
                     </tbody>
                 </table>
             </div>
-            </tbody>
-            </table>
         </div>
+    </div>
 
-        <!-- Modal Overlay -->
-        <div class="modal-overlay" id="modal-tipe">
-            <div class="modal-box">
-                <i class="fas fa-times close-btn" id="close-modal"></i>
-                <h2>Tambah Tipe</h2>
-                <form action="proses_tambah_tipe.php" method="POST">
-                    <div class="form-group">
-                        <label>Id Tipe</label>
-                        <input type="text" name="id_tipe" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Nama Tipe</label>
-                        <input type="text" name="nama_tipe" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Fasilitas</label>
-                        <input type="text" name="fasilitas" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Harga</label>
-                        <input type="number" name="harga" required>
-                    </div>
-                    <button type="submit" class="btn-submit">Simpan</button>
-                </form>
+    <!-- Modal Tambah Tipe Kamar -->
+    <div class="admin-modal-overlay" id="modalTambahTipe">
+        <div class="admin-modal-box">
+            <div class="admin-modal-header">
+                <div>
+                    <h2>Tambah Tipe Kamar</h2>
+                    <p>Tambahkan tipe kamar baru beserta harga dan fasilitas.</p>
+                </div>
+                <button type="button" class="admin-modal-close" onclick="closeModalTipe('modalTambahTipe')">&times;</button>
             </div>
+            <form action="proses_tambah_tipe.php" method="POST">
+                <div class="admin-modal-group">
+                    <label>Nama Tipe Kamar</label>
+                    <input type="text" name="nama_tipe" placeholder="Contoh: VIP / Deluxe" required>
+                </div>
+                <div class="admin-modal-group">
+                    <label>Harga Per Bulan (Rp)</label>
+                    <input type="number" name="harga" min="0" placeholder="Contoh: 1200000" required>
+                </div>
+                <div class="admin-modal-group">
+                    <label>Fasilitas</label>
+                    <textarea name="fasilitas" rows="3" placeholder="Contoh: AC, WiFi, Kamar Mandi Dalam" required></textarea>
+                </div>
+                <div class="admin-modal-actions">
+                    <button type="button" class="admin-btn-cancel" onclick="closeModalTipe('modalTambahTipe')">Batal</button>
+                    <button type="submit" name="simpan" class="admin-btn-submit">Simpan Tipe</button>
+                </div>
+            </form>
         </div>
     </div>
+
+    <!-- Modal Edit Tipe Kamar -->
+    <div class="admin-modal-overlay" id="modalEditTipe">
+        <div class="admin-modal-box">
+            <div class="admin-modal-header">
+                <div>
+                    <h2 id="editTipeTitle">Edit Tipe Kamar</h2>
+                    <p>Perbarui nama tipe, tarif bulanan, dan fasilitas.</p>
+                </div>
+                <button type="button" class="admin-modal-close" onclick="closeModalTipe('modalEditTipe')">&times;</button>
+            </div>
+            <form action="proses_edit_tipe.php" method="POST">
+                <input type="hidden" name="id_tipe" id="editIdTipe">
+                <div class="admin-modal-group">
+                    <label>Nama Tipe Kamar</label>
+                    <input type="text" name="nama_tipe" id="editNamaTipe" required>
+                </div>
+                <div class="admin-modal-group">
+                    <label>Harga Per Bulan (Rp)</label>
+                    <input type="number" name="harga" id="editHargaTipe" min="0" required>
+                </div>
+                <div class="admin-modal-group">
+                    <label>Fasilitas</label>
+                    <textarea name="fasilitas" id="editFasilitasTipe" rows="3" required></textarea>
+                </div>
+                <div class="admin-modal-actions">
+                    <button type="button" class="admin-btn-cancel" onclick="closeModalTipe('modalEditTipe')">Batal</button>
+                    <button type="submit" name="update" class="admin-btn-submit">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
     </div>
+
+    <script>
+        function openModalTambahTipe() {
+            document.getElementById('modalTambahTipe').classList.add('open');
+        }
+        function openModalEditTipe(id, nama, harga, fasilitas) {
+            document.getElementById('editTipeTitle').textContent = 'Edit Tipe: ' + nama;
+            document.getElementById('editIdTipe').value = id;
+            document.getElementById('editNamaTipe').value = nama;
+            document.getElementById('editHargaTipe').value = harga;
+            document.getElementById('editFasilitasTipe').value = fasilitas;
+            document.getElementById('modalEditTipe').classList.add('open');
+        }
+        function closeModalTipe(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+        document.querySelectorAll('.admin-modal-overlay').forEach(function(ov) {
+            ov.addEventListener('click', function(e) {
+                if (e.target === ov) ov.classList.remove('open');
+            });
+        });
+    </script>
 
     <script>
         const btnMenu = document.getElementById('btn-menu');
