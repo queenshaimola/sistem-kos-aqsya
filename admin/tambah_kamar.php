@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . "/auth.php";
 include '../koneksi.php';
+include '../includes/notifikasi.php';
 /** @var mysqli $koneksi */
 $query_tipe = mysqli_query($koneksi, "SELECT * FROM tipe_kamar");
 ?>
@@ -11,11 +12,12 @@ $query_tipe = mysqli_query($koneksi, "SELECT * FROM tipe_kamar");
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta charset="UTF-8">
     <title>Tambah Kamar - Aqsya Kos</title>
-    <link rel="stylesheet" href="../assets/css/tambah_kamar.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <link rel="stylesheet" href="../assets/css/tambah_kamar.css?v=4">
+    <link rel="stylesheet" href="../assets/css/responsive.css?v=4">
 </head>
 
 <body>
+    <?php render_flash_notif(); ?>
     <div class="main-wrapper">
         <div class="form-container">
             <div class="form-header">

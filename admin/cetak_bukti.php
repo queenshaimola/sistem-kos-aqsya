@@ -49,7 +49,7 @@ $data = mysqli_fetch_assoc($query);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 2px solid #F3E3D0;
+            border-bottom: 2px solid #81A6C6;
             padding-bottom: 20px;
             margin-bottom: 30px;
         }

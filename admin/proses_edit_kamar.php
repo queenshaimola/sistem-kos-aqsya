@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/auth.php';
 include '../koneksi.php';
+include '../includes/notifikasi.php';
 /** @var mysqli $koneksi */
 
 if (!isset($_POST['update'])) {
@@ -17,7 +18,8 @@ if (!in_array($status, ['kosong', 'booking', 'terisi'], true)) {
     $status = 'kosong';
 }
 if ($id_kamar <= 0 || $nomor_kamar === '' || $id_tipe <= 0) {
-    echo "<script>alert('Data kamar tidak lengkap!'); window.history.back();</script>";
+    set_flash_notif('Data kamar tidak lengkap!', 'error');
+    header("Location: kamar.php");
     exit;
 }
 
@@ -54,13 +56,20 @@ try {
     }
 
     mysqli_commit($koneksi);
-    echo "<script>alert('Data kamar berhasil diperbarui!'); window.location='kamar.php';</script>";
+    add_db_notif($koneksi, 'admin', null, 'Kamar Diperbarui', "Data kamar $nomor_kamar berhasil diperbarui.", 'info', 'admin/kamar.php');
+    set_flash_notif("Data kamar $nomor_kamar berhasil diperbarui!", 'success');
+    header("Location: kamar.php");
+    exit;
 
 } catch (mysqli_sql_exception $e) {
     mysqli_rollback($koneksi);
     $pesan = ($e->getCode() == 1062) ? 'Nomor kamar sudah dipakai kamar lain!' : 'Gagal menyimpan data kamar.';
-    echo "<script>alert(" . json_encode($pesan) . "); window.history.back();</script>";
+    set_flash_notif($pesan, 'error');
+    header("Location: kamar.php");
+    exit;
 } catch (Exception $e) {
     mysqli_rollback($koneksi);
-    echo "<script>alert(" . json_encode($e->getMessage()) . "); window.location='kamar.php';</script>";
+    set_flash_notif($e->getMessage(), 'error');
+    header("Location: kamar.php");
+    exit;
 }

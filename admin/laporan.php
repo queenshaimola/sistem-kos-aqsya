@@ -134,10 +134,10 @@ $total_tunggakan = mysqli_fetch_assoc($query_tunggakan)['total'] ?? 0;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Laporan - Aqsya Kos</title>
-    <link rel="stylesheet" href="../assets/css/sidebar.css">
-    <link rel="stylesheet" href="../assets/css/laporan_admin.css">
+    <link rel="stylesheet" href="../assets/css/sidebar.css?v=4">
+    <link rel="stylesheet" href="../assets/css/laporan_admin.css?v=4">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css?v=4">
 </head>
 
 <body>
@@ -161,6 +161,7 @@ $total_tunggakan = mysqli_fetch_assoc($query_tunggakan)['total'] ?? 0;
                     <a href="export_pdf.php?tgl_awal=<?= $tgl_awal_pilihan; ?>&tgl_akhir=<?= $tgl_akhir_pilihan; ?>" class="btn-export" target="_blank" style="display: flex; align-items: center; gap: 8px;">
                         <i class="fas fa-download"></i> Export PDF
                     </a>
+                    <?php render_notif_bell($koneksi, 'admin', null, '../'); ?>
                 </div>
             </header>
 
@@ -325,6 +326,8 @@ $total_tunggakan = mysqli_fetch_assoc($query_tunggakan)['total'] ?? 0;
                     </tbody>
                 </table>
             </div>
+        </div>
+    </div>
 
             <script>
                 const btnMenu = document.getElementById('btn-menu');

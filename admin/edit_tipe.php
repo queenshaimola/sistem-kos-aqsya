@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . "/auth.php";
 include '../koneksi.php';
+include '../includes/notifikasi.php';
 /** @var mysqli $koneksi */
 
 
@@ -20,10 +21,11 @@ if (!$data) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta charset="UTF-8">
     <title>Edit Tipe Kamar - Aqsya Kos</title>
-    <link rel="stylesheet" href="../assets/css/tambah_kamar.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <link rel="stylesheet" href="../assets/css/tambah_kamar.css?v=4">
+    <link rel="stylesheet" href="../assets/css/responsive.css?v=4">
 </head>
 <body>
+    <?php render_flash_notif(); ?>
     <div class="main-wrapper"> <div class="form-container">
             <div class="form-header">
                 <h2>Edit Tipe Kamar</h2>
@@ -51,9 +53,9 @@ if (!$data) {
                     <textarea name="fasilitas" rows="5" placeholder="Contoh: AC, WiFi, Kamar Mandi Dalam"  required><?= $data['fasilitas']; ?></textarea>
                 </div>
 
-                <div class="form-actions" style="display: flex; gap: 15px; margin-top: 20px;">
-                    <a href="tipe_kamar.php" class="btn-batal" style="text-decoration: none; padding: 10px 20px; background: #eee; border-radius: 8px; color: #333;">Batal</a>
-                    <button type="submit" name="update" class="btn-simpan" style="padding: 10px 20px; background: #81A6C6; color: white; border: none; border-radius: 8px; cursor: pointer;">Simpan Tipe</button>
+                <div class="form-actions">
+                    <a href="tipe_kamar.php" class="btn-batal">Batal</a>
+                    <button type="submit" name="update" class="btn-simpan">Simpan Tipe</button>
                 </div>
             </form>
         </div>
