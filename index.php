@@ -130,7 +130,6 @@ if (isset($_SESSION['id_user'])) {
         <h1 style="font-size: 48px; margin: 0; font-weight: 700;">Kos Aqsya Residence</h1>
 
         <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 15px;">
-          <img src="assets/img/map.png" style="width: 20px; filter: brightness(0) invert(1);">
           <span style="font-size: 18px;">Jl. Pantura, Bonadem, Kumpul Rejo, Kec. Kaliwungu, Kabupaten Kendal, Jawa Tengah</span>
         </div>
 
