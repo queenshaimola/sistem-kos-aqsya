@@ -10,7 +10,6 @@ if (!isset($_SESSION['id_user'])) {
 
 $id_user = $_SESSION['id_user'];
 
-// Ambil no_ktp & id_kamar dari data customer yang login
 $query_user = mysqli_query($koneksi, "
     SELECT c.no_ktp, p.id_kamar 
     FROM customer c
@@ -23,13 +22,11 @@ $data_user = mysqli_fetch_assoc($query_user);
 $no_ktp   = $data_user['no_ktp'] ?? null;
 $id_kamar = $data_user['id_kamar'] ?? null;
 
-// Proses simpan data apa adanya ke DB
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $deskripsi = mysqli_real_escape_string($koneksi, $_POST['deskripsi']);
     $tanggal   = mysqli_real_escape_string($koneksi, $_POST['tanggal']);
 
     if ($no_ktp && $id_kamar) {
-        // Query bersih murni sesuai screenshot DB lu rekk
         $query_insert = "INSERT INTO pengaduan (no_ktp, id_kamar, deskripsi, tgl_lapor, status_pengaduan) 
                          VALUES ('$no_ktp', '$id_kamar', '$deskripsi', '$tanggal', 'menunggu')";
         

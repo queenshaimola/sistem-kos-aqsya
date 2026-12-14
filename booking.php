@@ -2,7 +2,7 @@
 session_start();
 include "koneksi.php";
 include "includes/notifikasi.php";
-/**** @var mysqli $koneksi ****/
+
 
 $data_customer = [];
 if (isset($_SESSION['id_user'])) {
@@ -19,7 +19,6 @@ $kontak_keluarga = $_POST['kontak_keluarga'] ?? '';
 $id_tipe = $_GET['id_tipe'] ?? $_GET['id'] ?? '';
 $id_kamar_req = (int)($_GET['id_kamar'] ?? 0);
 
-// BENAR: Mengambil seluruh unit kamar dari database beserta relasi tipenya
 $query_kamar = mysqli_query($koneksi, "SELECT kamar.*, tipe_kamar.nama_tipe, tipe_kamar.harga 
     FROM kamar 
     JOIN tipe_kamar ON kamar.id_tipe = tipe_kamar.id_tipe 
@@ -32,12 +31,11 @@ if ($data_tipe) {
   $tampil_tipe = $data_tipe['nama_tipe'];
   $tampil_harga = $data_tipe['harga'];
 } else {
-  // Perbaikan Hardcode fallback disesuaikan dengan database real lu:
   if ($id_tipe == 2) {
-    $tampil_tipe = "Standard Room"; // Sesuai data A16
+    $tampil_tipe = "Standard Room"; 
     $tampil_harga = 700000;
   } elseif ($id_tipe == 1) {
-    $tampil_tipe = "Deluxe Room";   // Sesuai data A12, B12, C14
+    $tampil_tipe = "Deluxe Room"; 
     $tampil_harga = 1000000;
   } else {
     $res = mysqli_query($koneksi, "SELECT * FROM tipe_kamar LIMIT 1");

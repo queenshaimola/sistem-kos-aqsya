@@ -1,25 +1,21 @@
 <?php
-// 1. WAJIB NYALAKAN SESSION DI BARIS PALING ATAS!
 session_start();
 
 include "koneksi.php";
 include "includes/notifikasi.php";
 /** @var mysqli $koneksi */
 
-// 2. TANGKAP ID TIPE SECARA DINAMIS DARI PARAMETER URL (?id_tipe=...)
 $id_tipe = $_GET['id_tipe'] ?? null;
 $id_kamar_req = (int)($_GET['id_kamar'] ?? 0);
 
 if ($id_tipe) {
     $id_tipe = mysqli_real_escape_string($koneksi, $id_tipe);
-    // Ambil data spesifik dari database sesuai tipe kamar yang diklik user
     $query = mysqli_query($koneksi, "SELECT * FROM tipe_kamar WHERE id_tipe = '$id_tipe'");
     $data = mysqli_fetch_array($query);
 } else {
     $data = null;
 }
 
-// 3. JIKA DATA ADA, SET VARIABELNYA. JIKA KOSONG, TENDANG BALIK KE INDEX
 if ($data) {
     $nama_tipe  = $data['nama_tipe'];
     $harga_tipe = $data['harga'];
@@ -29,7 +25,6 @@ if ($data) {
     exit;
 }
 
-// 4. HITUNG RATA-RATA RATING & AMBIL DAFTAR ULASAN PENGHUNI
 $q_stat_rating = mysqli_query($koneksi, "SELECT AVG(rating) AS rata_rata, COUNT(*) AS total_ulasan FROM ulasan WHERE id_tipe = '$id_tipe'");
 $stat_rating   = mysqli_fetch_assoc($q_stat_rating);
 
@@ -43,7 +38,6 @@ $q_daftar_ulasan = mysqli_query($koneksi, "SELECT u.*, usr.username, c.nama
     WHERE u.id_tipe = '$id_tipe' 
     ORDER BY u.tgl_ulasan DESC");
 
-// 5. CEK APAKAH USER SUDAH MEMILIKI KAMAR / PESANAN AKTIF
 $sudah_punya_kamar = false;
 if (isset($_SESSION['id_user'])) {
     $id_u = (int)$_SESSION['id_user'];
@@ -62,12 +56,10 @@ if (isset($_SESSION['id_user'])) {
 $q_tersedia_tipe = mysqli_query($koneksi, "SELECT COUNT(*) AS jml FROM kamar WHERE id_tipe = '$id_tipe' AND status_kamar = 'kosong'");
 $jml_tersedia_tipe = (int)(mysqli_fetch_assoc($q_tersedia_tipe)['jml'] ?? 0);
 
-// 6. AMBIL DESKRIPSI, UKURAN & FASILITAS LANGSUNG DARI DATABASE
 $txt_deskripsi = !empty($data['deskripsi'])
     ? $data['deskripsi']
     : "Kamar nyaman dan bersih dengan fasilitas memadai untuk menunjang kebutuhan harian Anda.";
 
-// Atur ukuran ruangan otomatis (Deluxe lebih luas dari Standard)
 if (!empty($data['ukuran'])) {
     $ukuran_ruangan = $data['ukuran'];
 } elseif (stripos($nama_tipe, 'deluxe') !== false || $id_tipe == 1) {
@@ -76,10 +68,8 @@ if (!empty($data['ukuran'])) {
     $ukuran_ruangan = "12 m²"; // Ukuran untuk Standard / tipe lainnya
 }
 
-// Pecah string fasilitas dari database (dipisahkan koma) menjadi array otomatis
 $fasilitas_raw = !empty($data['fasilitas']) ? explode(',', $data['fasilitas']) : ['WiFi', 'Kasur', 'Lemari'];
 
-// Peta file gambar PNG di folder assets/img/ berdasarkan kata kunci fasilitas
 $icon_map = [
     'wifi'   => 'wifi.png',
     'dapur'  => 'dapur.png',
@@ -90,7 +80,7 @@ $icon_map = [
     'tamu'   => 'tamu.png',
     'kunci'  => 'key.png'
 ];
-$default_icon = 'star.png'; // Ikon default jika kata kunci tidak ada di daftar
+$default_icon = 'star.png'; 
 
 $list_fasilitas = [];
 foreach ($fasilitas_raw as $item) {
@@ -313,8 +303,7 @@ foreach ($fasilitas_raw as $item) {
                         <?php endif; ?>
                     </div>
 
-                    <!-- KARTU ULASAN PENGHUNI DI BAWAH PESAN SEKARANG -->
-                    <div class="info-card" style="margin-top: 20px;">
+\                    <div class="info-card" style="margin-top: 20px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
                             <h3 class="section-title" style="margin: 0;">Ulasan Penghuni</h3>
                             <span style="font-size: 13px; font-weight: 700; color: #D97706; background: #FEF3C7; padding: 4px 10px; border-radius: 20px;">

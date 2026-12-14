@@ -55,7 +55,6 @@ if (isset($_SESSION['id_user'])) {
     gap: 20px;
   }
 
-  /* Responsif untuk Layar Tablet & HP (maksimal 768px) */
   @media (max-width: 768px) {
     .rectangle-parent {
       padding: 12px 20px !important;

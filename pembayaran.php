@@ -6,7 +6,6 @@ include "includes/notifikasi.php";
 
 $id_pesanan = (int)($_GET['id_pesanan'] ?? $_POST['id_pesanan'] ?? 0);
 
-// Default values
 $nama            = $_POST['nama'] ?? 'Guest';
 $no_ktp          = $_POST['no_ktp'] ?? '';
 $no_hp           = $_POST['no_hp'] ?? '';
@@ -105,7 +104,6 @@ if ($id_pesanan > 0) {
   }
 }
 
-// Hitung tanggal check-out otomatis (tambah bulan sesuai periode)
 $date       = new DateTime($tgl_masuk);
 $date->modify("+$periode month");
 $tgl_keluar = $date->format('d-m-Y');
@@ -306,22 +304,20 @@ $tgl_keluar = $date->format('d-m-Y');
 
       if (input.files && input.files[0]) {
         const file = input.files[0];
-        const fileSize = file.size / 1024 / 1024; // Convert ke MB
+        const fileSize = file.size / 1024 / 1024; 
 
-        // 1. Validasi Maksimal 2MB
         if (fileSize > 2) {
           if (window.showAppToast) {
             window.showAppToast("Ukuran file terlalu besar! Maksimal 2MB.", "error", "Upload Gagal");
           } else {
             alert("Ukuran file terlalu besar! Maksimal 2MB.");
           }
-          input.value = ""; // Reset file input
+          input.value = ""; 
           preUpload.style.display = 'block';
           postUpload.style.display = 'none';
           return;
         }
 
-        // 2. Render Preview Gambar
         const reader = new FileReader();
         reader.onload = function(e) {
           imagePreview.src = e.target.result;

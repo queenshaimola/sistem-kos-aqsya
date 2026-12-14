@@ -15,10 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         $row = mysqli_fetch_assoc($result);
 
-        // cek password (mendukung password_hash maupun plaintext lama)
         if (password_verify($password, $row['password']) || $password == $row['password']) {
 
-            // SESSION
             $_SESSION['id_user'] = $row['id_user'];
             $_SESSION['akses'] = $row['akses'];
             $_SESSION['nama']    = $row['nama'];
@@ -27,11 +25,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
             if ($row['akses'] == 'admin') {
 
-                // ADMIN
                 header("Location: admin/dashboard_admin.php");
             } else {
             
-                // USER
                 header("Location: index.php");
             }
 

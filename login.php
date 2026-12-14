@@ -22,7 +22,6 @@ include 'includes/notifikasi.php';
         <h2>Masuk</h2>
         <p>Masukan kredensial untuk Anda untuk melanjutkan</p>
 
-        <!-- NOTIFIKASI -->
         <?php if (isset($_GET['pesan'])): ?>
             <div style="color: #e74c3c; background: #fdeaea; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 14px; text-align: center;">
                 <?php 
@@ -33,7 +32,6 @@ include 'includes/notifikasi.php';
             </div>
         <?php endif; ?>
 
-        <!-- FORM (CUMA 1 SEKARANG) -->
         <form action="proses_login.php" method="POST">
             <label class="form-label">Email *</label>
             <input type="email" name="email" class="form-control" placeholder="Masukkan Email. . ." required><br><br>
@@ -41,7 +39,6 @@ include 'includes/notifikasi.php';
             <label class="form-label">Password *</label>
             <input type="password" name="password" class="form-control" placeholder="Masukkan Password. . ." required>
             
-            <!-- TARUH DI SINI -->
             <div style="text-align: right; margin-top: 6px; margin-bottom: 18px;">
                 <a href="lupa_password.php" style="font-size: 13px; color: #666; text-decoration: none;">Lupa Password?</a>
             </div>

@@ -18,7 +18,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $total_bayar     = $harga_satuan * $periode;
     $id_kamar        = (int)($_POST['id_kamar'] ?? 0);
 
-    // 1. Simpan / perbarui data customer
     $query_cust = "INSERT INTO customer (no_ktp, id_user, nama, no_hp, alamat, jenis_kelamin, kontak_keluarga) 
                    VALUES ('$no_ktp', '$id_user', '$nama', '$no_hp', '$alamat', '$jenis_kelamin', '$kontak_keluarga')
                    ON DUPLICATE KEY UPDATE nama='$nama', no_hp='$no_hp', alamat='$alamat', jenis_kelamin='$jenis_kelamin', kontak_keluarga='$kontak_keluarga'";
@@ -42,19 +41,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $tgl_skrg = date('Y-m-d');
 
-    // 2. Buat pesanan baru (status: pending)
     mysqli_query($koneksi, "INSERT INTO pesanan (no_ktp, id_kamar, tgl_pesan, status_pesanan) 
                             VALUES ('$no_ktp', '$id_kamar', '$tgl_skrg', 'pending')");
     $id_pesanan = mysqli_insert_id($koneksi);
 
-    // 3. Buat tagihan transaksi awal (bukti_transaksi masih NULL = belum disetujui tahap 1)
     mysqli_query($koneksi, "INSERT INTO transaksi (id_pesanan, no_ktp, tgl_transaksi, tgl_masuk, periode, jml_bayar, bukti_transaksi, status_transaksi) 
                             VALUES ('$id_pesanan', '$no_ktp', '$tgl_skrg', '$tgl_masuk', '$periode', '$total_bayar', NULL, 'pending')");
 
-    // 4. Kunci kamar sementara jadi 'booking'
     mysqli_query($koneksi, "UPDATE kamar SET status_kamar = 'booking' WHERE id_kamar = '$id_kamar'");
 
-    // Notifikasi ke Admin & User
     add_db_notif($koneksi, 'admin', null, 'Pesanan Baru #' . $id_pesanan, "$nama mengajukan pemesanan $label_kmr ($periode bulan).", 'info', 'admin/pesanan.php');
     if ($id_user > 0) {
         add_db_notif($koneksi, 'penghuni', $id_user, 'Pesanan Dikirim #' . $id_pesanan, "Pengajuan $label_kmr ($periode bulan) menunggu persetujuan admin.", 'info', 'user/dashboard_private_user.php');
