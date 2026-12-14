@@ -3,7 +3,6 @@ require __DIR__ . "/auth.php";
 include '../koneksi.php';
 /** @var mysqli $koneksi */
 
-// 1. TANGKAP PARAMETER RENTANG TANGGAL
 $tgl_awal_pilihan  = $_GET['tgl_awal'] ?? '2026-02-01';
 $tgl_akhir_pilihan = $_GET['tgl_akhir'] ?? '2026-03-11';
 
@@ -13,7 +12,6 @@ $kondisi_where_transaksi = "WHERE t.tgl_transaksi BETWEEN '$tgl_awal_pilihan' AN
 $kondisi_where_pesanan   = "AND p.tgl_pesan BETWEEN '$tgl_awal_pilihan' AND '$tgl_akhir_pilihan'";
 $kondisi_where_riwayat   = "WHERE p.tgl_pesan BETWEEN '$tgl_awal_pilihan' AND '$tgl_akhir_pilihan'";
 
-// 2. QUERY UTAMA LAPORAN PENDAPATAN
 $sql = "SELECT 
             bulan_num,
             bulan_nama,
@@ -47,7 +45,6 @@ $sql = "SELECT
 
 $result = mysqli_query($koneksi, $sql);
 
-// 3. QUERY RIWAYAT HUNIAN
 $sql_riwayat = "SELECT 
                     k.nomor_kamar,
                     tk.nama_tipe,
@@ -173,7 +170,6 @@ $result_riwayat = mysqli_query($koneksi, $sql_riwayat);
     </table>
 
     <script>
-        // Saat halaman terbuka, otomatis langsung memicu perintah cetak/save PDF browser
         window.onload = function() {
             window.print();
         }

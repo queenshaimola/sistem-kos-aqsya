@@ -3,10 +3,8 @@ require __DIR__ . "/auth.php";
 include '../koneksi.php';
 /** @var mysqli $koneksi */
 
-// 1. Ambil ID Kamar dari URL
 $id = $_GET['id'] ?? '';
 
-// 2. Tarik data kamar yang mau diedit (JOIN dengan tipe buat ambil fasilitasnya)
 $query = mysqli_query($koneksi, "SELECT kamar.*, tipe_kamar.fasilitas 
                                  FROM kamar 
                                  LEFT JOIN tipe_kamar ON kamar.id_tipe = tipe_kamar.id_tipe 
@@ -18,7 +16,6 @@ if (!$data) {
     exit;
 }
 
-// 3. Ambil semua daftar tipe buat pilihan di dropdown
 $query_tipe = mysqli_query($koneksi, "SELECT * FROM tipe_kamar");
 ?>
 
@@ -73,7 +70,6 @@ $query_tipe = mysqli_query($koneksi, "SELECT * FROM tipe_kamar");
     </div>
 
     <script>
-        // Script biar fasilitas langsung berubah pas dropdown Tipe diganti
         function fetchFasilitas() {
             const idTipe = document.getElementById('select-tipe').value;
             const textarea = document.getElementById('display-fasilitas');

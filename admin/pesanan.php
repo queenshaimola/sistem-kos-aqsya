@@ -15,7 +15,6 @@ $query = "SELECT p.*, c.nama AS nama_penghuni,
           LEFT JOIN transaksi t ON p.id_pesanan = t.id_pesanan
           WHERE 1=1";
 
-// Menyesuaikan filter kategori menu atas ke isi data ENUM database
 if ($filter != 'Semua') {
     if ($filter == 'Disetujui') {
         $query .= " AND LOWER(p.status_pesanan) = 'lunas'";

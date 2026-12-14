@@ -4,17 +4,14 @@ include '../koneksi.php';
 include_once '../includes/notifikasi.php';
 /** @var mysqli $koneksi */
 
-// Ambil filter status, samakan dengan huruf kecil sesuai database ENUM
 $filter = isset($_GET['status']) ? strtolower($_GET['status']) : 'semua';
 
-// FIX KUNCI 1: Query tunggal menggunakan INNER JOIN agar nama penghuni dari tabel customer bisa ditarik
 $query = "SELECT p.*, c.nama AS nama_penghuni, k.nomor_kamar 
           FROM pengaduan p
           INNER JOIN customer c ON p.no_ktp = c.no_ktp
           LEFT JOIN kamar k ON p.id_kamar = k.id_kamar";
 
 if ($filter != 'semua') {
-    // Ubah filter 'baru' dari HTML menjadi 'menunggu' sesuai isi ENUM database lu
     $status_db = ($filter == 'baru') ? 'menunggu' : $filter;
     $query .= " WHERE p.status_pengaduan = '$status_db'";
 }
@@ -27,7 +24,6 @@ if (!$result) {
     die("Query Error: " . mysqli_error($koneksi));
 }
 
-// Proses update status jika admin mengubah status pengaduan
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action_update'])) {
     $id     = (int)$_POST['id_pengaduan'];
     $status = mysqli_real_escape_string($koneksi, $_POST['status_baru']);
@@ -38,8 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action_update'])) {
         $cek_adu = mysqli_query($koneksi, "SELECT id_kamar, subjek, no_ktp FROM pengaduan WHERE id_pengaduan = '$id'");
         $data_adu = mysqli_fetch_assoc($cek_adu);
 
-        // Jika yang diselesaikan adalah Pengajuan Keluar Kamar, otomatis kosongkan kamar
-        if ($status === 'selesai') {
+       if ($status === 'selesai') {
             if ($data_adu && stripos($data_adu['subjek'], 'Pengajuan Keluar') !== false) {
                 $id_kmr = (int)$data_adu['id_kamar'];
                 mysqli_query($koneksi, "UPDATE pesanan SET status_pesanan = 'selesai' WHERE id_kamar = '$id_kmr' AND status_pesanan = 'lunas'");
@@ -65,7 +60,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action_update'])) {
     }
 }
 
-// FIX KUNCI 2: Hitung summary dengan value ENUM huruf kecil ('menunggu', 'proses', 'selesai')
 $total_laporan = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as jml FROM pengaduan"))['jml'];
 $total_proses  = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as jml FROM pengaduan WHERE status_pengaduan = 'proses'"))['jml'];
 $total_selesai = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as jml FROM pengaduan WHERE status_pengaduan = 'selesai' AND MONTH(tgl_lapor) = MONTH(CURRENT_DATE())"))['jml'];

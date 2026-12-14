@@ -40,7 +40,6 @@ try {
           'sisi', $nomor_kamar, $id_tipe, $status, $id_kamar);
     }
 
-    // Kamar baru saja dikosongkan admin: tutup pesanan yang masih menempel
     if ($status === 'kosong' && $lama['status_kamar'] !== 'kosong') {
         q($koneksi,
           "UPDATE pesanan SET status_pesanan = 'selesai' WHERE id_kamar = ? AND status_pesanan = 'lunas'",

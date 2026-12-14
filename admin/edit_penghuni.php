@@ -3,7 +3,6 @@ require __DIR__ . "/auth.php";
 include '../koneksi.php';
 /** @var mysqli $koneksi */
 
-// 1. Tangkap id_kamar dari URL
 $id_kamar = $_GET['id'] ?? '';
 
 if (empty($id_kamar)) {
@@ -11,7 +10,6 @@ if (empty($id_kamar)) {
     exit;
 }
 
-// 2. Ambil data penghuni aktif yang mau diedit berdasarkan id_kamar
 $query = "SELECT c.no_ktp, c.nama, c.no_hp, c.kontak_keluarga, k.nomor_kamar, t.tgl_masuk, t.periode, t.id_transaksi          FROM pesanan p
           JOIN customer c ON p.no_ktp = c.no_ktp
           JOIN kamar k ON p.id_kamar = k.id_kamar
@@ -21,7 +19,6 @@ $query = "SELECT c.no_ktp, c.nama, c.no_hp, c.kontak_keluarga, k.nomor_kamar, t.
 $result = mysqli_query($koneksi, $query);
 $data = mysqli_fetch_assoc($result);
 
-// Jika penghuni tidak ditemukan, balikin ke halaman list
 if (!$data) {
     header("Location: penghuni.php");
     exit;

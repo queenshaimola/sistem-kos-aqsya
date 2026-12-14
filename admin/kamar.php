@@ -83,7 +83,6 @@ $daftar_tipe_kamar = $q_tipe_list ? mysqli_fetch_all($q_tipe_list, MYSQLI_ASSOC)
                 </button>
             </div>
 
-            <!-- Table Container -->
             <div class="table-container">
                 <table class="kamar-table">
                     <thead>
@@ -161,7 +160,6 @@ $daftar_tipe_kamar = $q_tipe_list ? mysqli_fetch_all($q_tipe_list, MYSQLI_ASSOC)
         </div>
     </div>
 
-    <!-- Modal Tambah Kamar -->
     <div class="admin-modal-overlay" id="modalTambahKamar">
         <div class="admin-modal-box">
             <div class="admin-modal-header">
@@ -198,7 +196,6 @@ $daftar_tipe_kamar = $q_tipe_list ? mysqli_fetch_all($q_tipe_list, MYSQLI_ASSOC)
         </div>
     </div>
 
-    <!-- Modal Edit Kamar -->
     <div class="admin-modal-overlay" id="modalEditKamar">
         <div class="admin-modal-box">
             <div class="admin-modal-header">

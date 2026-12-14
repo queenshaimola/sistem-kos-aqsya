@@ -8,7 +8,6 @@ $id = $_GET['id'] ?? '';
 if ($id != '') {
     $id = mysqli_real_escape_string($koneksi, $id);
     
-    // Cek status kamar dulu sebelum dihapus
     $cek = mysqli_query($koneksi, "SELECT status_kamar, nomor_kamar FROM kamar WHERE id_kamar = '$id'");
     $kamar = mysqli_fetch_assoc($cek);
 

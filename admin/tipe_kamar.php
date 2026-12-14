@@ -96,7 +96,6 @@ SELECT * FROM tipe_kamar WHERE id_tipe LIKE '%$search%'OR nama_tipe LIKE '%$sear
         </div>
     </div>
 
-    <!-- Modal Tambah Tipe Kamar -->
     <div class="admin-modal-overlay" id="modalTambahTipe">
         <div class="admin-modal-box">
             <div class="admin-modal-header">
@@ -127,8 +126,7 @@ SELECT * FROM tipe_kamar WHERE id_tipe LIKE '%$search%'OR nama_tipe LIKE '%$sear
         </div>
     </div>
 
-    <!-- Modal Edit Tipe Kamar -->
-    <div class="admin-modal-overlay" id="modalEditTipe">
+\    <div class="admin-modal-overlay" id="modalEditTipe">
         <div class="admin-modal-box">
             <div class="admin-modal-header">
                 <div>

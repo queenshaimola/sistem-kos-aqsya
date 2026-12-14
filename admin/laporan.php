@@ -6,16 +6,13 @@ include '../koneksi.php';
 $tahun_sekarang = date('Y');
 $target_bulanan = 5000000;
 
-// Otomatis set default ke tanggal 1 s.d akhir bulan ini
 $tgl_awal_pilihan  = $_GET['tgl_awal'] ?? date('Y-m-01');
 $tgl_akhir_pilihan = $_GET['tgl_akhir'] ?? date('Y-m-t');
 
-// Mengubah logika pencarian menggunakan BETWEEN (rentang tanggal)
 $kondisi_where_transaksi = "WHERE t.tgl_transaksi BETWEEN '$tgl_awal_pilihan' AND '$tgl_akhir_pilihan'";
 $kondisi_where_pesanan   = "AND p.tgl_pesan BETWEEN '$tgl_awal_pilihan' AND '$tgl_akhir_pilihan'";
 $kondisi_where_riwayat = "WHERE IFNULL(t.tgl_masuk, p.tgl_pesan) BETWEEN '$tgl_awal_pilihan' AND '$tgl_akhir_pilihan'";
 
-// Query utama untuk ringkasan bulanan
 $sql = "SELECT 
             bulan_num,
             bulan_nama,
@@ -49,7 +46,6 @@ $sql = "SELECT
 
 $result = mysqli_query($koneksi, $sql);
 
-// Query untuk mengambil riwayat sewa kamar dan sisa harinya
 $sql_riwayat = "SELECT 
                     k.nomor_kamar,
                     tk.nama_tipe,
@@ -276,13 +272,11 @@ $total_tunggakan = mysqli_fetch_assoc($query_tunggakan)['total'] ?? 0;
                     </thead>
                     <tbody>
                         <?php
-                        // Cek dulu apakah $result_riwayat ada isinya
                         if ($result_riwayat && mysqli_num_rows($result_riwayat) > 0) {
                             while ($riwayat = mysqli_fetch_assoc($result_riwayat)) {
                                 $sisa = (int)$riwayat['sisa_hari'];
                                 $status_pesanan = isset($riwayat['status_pesanan']) ? strtolower($riwayat['status_pesanan']) : '';
 
-                                // LOGIKA BARU: Kalau lunas/selesai, tidak ada jatuh tempo
                                 if ($status_pesanan == 'selesai') {
                                     $badge_class = "badge-success";
                                     $status_teks = "Lunas / Selesai";
@@ -313,7 +307,7 @@ $total_tunggakan = mysqli_fetch_assoc($query_tunggakan)['total'] ?? 0;
                                     </td>
                                 </tr>
                             <?php
-                            } // tutup while
+                            } 
                         } else {
                             ?>
                             <tr>
@@ -321,7 +315,7 @@ $total_tunggakan = mysqli_fetch_assoc($query_tunggakan)['total'] ?? 0;
                                     Tidak ada riwayat aktivitas hunian kamar pada periode ini.
                                 </td>
                             </tr>
-                        <?php } // tutup if 
+                        <?php } 
                         ?>
                     </tbody>
                 </table>
@@ -337,7 +331,6 @@ $total_tunggakan = mysqli_fetch_assoc($query_tunggakan)['total'] ?? 0;
                     sidebar.classList.toggle('expand');
                 }
 
-                // MENAMBAHKAN FUNGSI SUBMIT OTOMATIS SAAT TANGGAL DIUBAH
                 function submitFilter() {
                     document.getElementById('form-filter').submit();
                 }

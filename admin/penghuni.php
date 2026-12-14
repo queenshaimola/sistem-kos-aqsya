@@ -123,7 +123,6 @@ if (!$result) {
         </main>
     </div>
 
-    <!-- Modal Edit Penghuni -->
     <div class="admin-modal-overlay" id="modalEditPenghuni">
         <div class="admin-modal-box">
             <div class="admin-modal-header">

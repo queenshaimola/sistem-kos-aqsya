@@ -24,12 +24,10 @@ if (isset($_GET['id']) && isset($_GET['aksi'])) {
     $uid_user  = get_user_id_by_ktp($koneksi, $data_p['no_ktp']);
 
     if ($aksi == 'setujui') {
-        // Cek apakah baris transaksi untuk pesanan ini sudah ada
         $cek_t = mysqli_query($koneksi, "SELECT id_transaksi FROM transaksi WHERE id_pesanan = '$id_pesanan'");
         if (mysqli_num_rows($cek_t) > 0) {
             mysqli_query($koneksi, "UPDATE transaksi SET bukti_transaksi = 'MENUNGGU_BAYAR' WHERE id_pesanan = '$id_pesanan'");
         } else {
-            // Ambil harga kamar jika transaksi belum dibuat
             $q_hrg = mysqli_query($koneksi, "SELECT tk.harga FROM kamar k JOIN tipe_kamar tk ON k.id_tipe = tk.id_tipe WHERE k.id_kamar = '$id_kamar'");
             $harga = mysqli_fetch_assoc($q_hrg)['harga'] ?? 0;
             $tgl   = date('Y-m-d');

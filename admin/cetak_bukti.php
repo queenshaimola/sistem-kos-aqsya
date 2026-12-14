@@ -9,7 +9,6 @@ if (!isset($_GET['id'])) {
 
 $id_transaksi = mysqli_real_escape_string($koneksi, $_GET['id']);
 
-// Fetch transaction details
 $query = mysqli_query($koneksi, "SELECT t.*, c.nama, c.no_hp, p.id_kamar, k.nomor_kamar, tk.nama_tipe, tk.harga
                                  FROM transaksi t
                                  JOIN customer c ON t.no_ktp = c.no_ktp
@@ -145,7 +144,7 @@ $data = mysqli_fetch_assoc($query);
                 padding: 0;
             }
             .struk-container {
-                page-break-inside: avoid; /* Mencegah gambar terpotong kertas print */
+                page-break-inside: avoid; 
             }
         }
     </style>

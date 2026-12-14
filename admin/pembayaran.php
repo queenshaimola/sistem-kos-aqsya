@@ -4,20 +4,17 @@ include '../koneksi.php';
 /** @var mysqli $koneksi */
 
 
-// Ambil filter status dari URL (default 'Semua')
 $filter = $_GET['status'] ?? 'Semua';
 if (!in_array($filter, ['Semua', 'Lunas', 'Pending', 'Ditolak'], true)) {
     $filter = 'Semua';
 }
 
-// FIX KUNCI 1: Query JOIN yang benar agar nomor kamar ter-relasi dengan aman lewat customer/pesanan
 $query = "SELECT t.*, c.nama, k.nomor_kamar 
           FROM transaksi t 
           INNER JOIN customer c ON t.no_ktp = c.no_ktp
           LEFT JOIN pesanan p ON t.id_pesanan = p.id_pesanan
           LEFT JOIN kamar k ON p.id_kamar = k.id_kamar";
 
-// FIX KUNCI 2: Perbaiki logika penempelan WHERE statement agar tidak sintaks eror saat filter aktif
 if ($filter != 'Semua') {
     $query .= " WHERE LOWER(t.status_transaksi) = LOWER('$filter')";
 }
@@ -30,7 +27,6 @@ if (!$result) {
     die("Query Error: " . mysqli_error($koneksi));
 }
 
-// Hitung Ringkasan Income (Berdasarkan status di DB lu)
 $total_lunas     = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT SUM(jml_bayar) as total FROM transaksi WHERE LOWER(status_transaksi) = 'lunas'"))['total'] ?? 0;
 $total_pending   = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT SUM(jml_bayar) as total FROM transaksi WHERE LOWER(status_transaksi) = 'pending'"))['total'] ?? 0;
 $total_ditolak = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT SUM(jml_bayar) as total FROM transaksi WHERE LOWER(status_transaksi) = 'ditolak'"))['total'] ?? 0; ?>
@@ -166,7 +162,6 @@ $total_ditolak = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT SUM(jml_bayar
         </div>
     </div>
 
-    <!-- Modal Preview Struk -->
     <div class="admin-modal-overlay" id="modalStruk">
         <div class="admin-modal-box" style="max-width: 480px;">
             <div class="admin-modal-header">

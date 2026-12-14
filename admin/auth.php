@@ -1,5 +1,4 @@
 <?php
-// Wajib di-include di baris paling atas setiap file admin
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
