@@ -1,6 +1,7 @@
 <?php
 session_start();
 include '../koneksi.php'; // Hubungkan ke database
+include '../includes/notifikasi.php';
 /** @var mysqli $koneksi */
 
 // 1. Cek login pake id_user biar sinkron
@@ -9,12 +10,13 @@ if (!isset($_SESSION['id_user'])) {
     exit;
 }
 
-$id_user = $_SESSION['id_user'];
+$id_user = (int)$_SESSION['id_user'];
 
 // 2. Ambil data no_ktp si customer yang login
-$query_cust = mysqli_query($koneksi, "SELECT no_ktp FROM customer WHERE id_user = '$id_user'");
+$query_cust = mysqli_query($koneksi, "SELECT no_ktp, nama FROM customer WHERE id_user = '$id_user'");
 $data_cust = mysqli_fetch_assoc($query_cust);
 $no_ktp = $data_cust['no_ktp'] ?? '';
+$nama_cust = $data_cust['nama'] ?? 'Penghuni';
 
 // Cek apakah masa tinggal aktif dan belum habis
 $cek_aktif = mysqli_query($koneksi, "SELECT p.status_pesanan, t.tgl_masuk, t.periode 
@@ -24,14 +26,16 @@ $cek_aktif = mysqli_query($koneksi, "SELECT p.status_pesanan, t.tgl_masuk, t.per
     ORDER BY p.id_pesanan DESC LIMIT 1");
 $data_aktif = mysqli_fetch_assoc($cek_aktif);
 if (!$data_aktif) {
-    echo "<script>alert('Anda tidak memiliki masa sewa aktif!'); window.location.href='dashboard_private_user.php';</script>";
+    set_flash_notif('Anda tidak memiliki masa sewa aktif!', 'warning');
+    header("Location: dashboard_private_user.php");
     exit;
 }
 if (!empty($data_aktif['tgl_masuk'])) {
     $tgl_selesai_cek = (new DateTime($data_aktif['tgl_masuk']))->modify('+' . (int)($data_aktif['periode'] ?? 1) . ' month');
     $sisa_cek = (int)(new DateTime())->diff($tgl_selesai_cek)->format('%r%a');
     if ($sisa_cek <= 0) {
-        echo "<script>alert('Masa tinggal Anda sudah habis! Silakan lakukan pembayaran perpanjangan sewa terlebih dahulu.'); window.location.href='dashboard_private_user.php';</script>";
+        set_flash_notif('Masa tinggal Anda sudah habis! Silakan lakukan pembayaran perpanjangan sewa terlebih dahulu.', 'warning');
+        header("Location: dashboard_private_user.php");
         exit;
     }
 }
@@ -41,29 +45,28 @@ $id_kamar = $_GET['id_kamar'] ?? $_POST['id_kamar'] ?? '';
 
 // 4. Proses pas form-nya di-submit (POST)
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    // Kita tetep ambil inputan 'subjek' dari HTML form di bawah
-    $subjek     = mysqli_real_escape_string($koneksi, $_POST['subjek']);
-    $deskripsi  = mysqli_real_escape_string($koneksi, $_POST['deskripsi']);
-    $tgl_lapor  = date('Y-m-d'); // Tanggal otomatis hari ini sesuai database
+    $subjek     = mysqli_real_escape_string($koneksi, trim($_POST['subjek']));
+    $deskripsi  = mysqli_real_escape_string($koneksi, trim($_POST['deskripsi']));
+    $tgl_lapor  = date('Y-m-d');
 
-    // Validasi dasar biar data gak kosong (Variabel $subjek sekarang aman dicek)
     if (!empty($no_ktp) && !empty($id_kamar) && !empty($subjek) && !empty($deskripsi)) {
-        
-        // Trik pintar: Gabungkan subjek dan deskripsi menjadi satu teks panjang
         $deskripsi_lengkap = "[" . $subjek . "] " . $deskripsi;
-        
-        // FIX KUNCI: Query bersih tanpa kolom 'subjek' & tanda kutip SQL-nya sudah balance
-        $query_insert = "INSERT INTO pengaduan (id_kamar, no_ktp, deskripsi, tgl_lapor) 
-                         VALUES ('$id_kamar', '$no_ktp', '$deskripsi_lengkap', '$tgl_lapor')";
+        $query_insert = "INSERT INTO pengaduan (id_kamar, no_ktp, subjek, deskripsi, tgl_lapor) 
+                         VALUES ('$id_kamar', '$no_ktp', '$subjek', '$deskripsi_lengkap', '$tgl_lapor')";
         
         if (mysqli_query($koneksi, $query_insert)) {
-            echo "<script>alert('Keluhan berhasil dikirim, tunggu admin untuk mengonfirmasi!'); window.location.href='dashboard_private_user.php';</script>";
+            $q_kmr = mysqli_query($koneksi, "SELECT nomor_kamar FROM kamar WHERE id_kamar = '$id_kamar'");
+            $no_kmr = mysqli_fetch_assoc($q_kmr)['nomor_kamar'] ?? '-';
+            add_db_notif($koneksi, 'admin', null, 'Pengaduan Baru', "$nama_cust (Kamar $no_kmr) mengirim keluhan: $subjek", 'warning', 'admin/pengaduan.php');
+            add_db_notif($koneksi, 'penghuni', $id_user, 'Keluhan Terkirim', "Keluhan \"$subjek\" berhasil dikirim dan menunggu konfirmasi admin.", 'success', 'user/dashboard_private_user.php');
+            set_flash_notif('Keluhan berhasil dikirim, tunggu admin untuk menindaklanjuti!', 'success');
+            header("Location: dashboard_private_user.php");
             exit;
         } else {
-            echo "<script>alert('Gagal mengirim keluhan: " . mysqli_error($koneksi) . "');</script>";
+            set_flash_notif('Gagal mengirim keluhan: ' . mysqli_error($koneksi), 'error');
         }
     } else {
-        echo "<script>alert('Gagal! Data kamar atau profil Anda belum lengkap.');</script>";
+        set_flash_notif('Gagal! Data kamar atau formulir keluhan belum lengkap.', 'error');
     }
 }
 ?>
@@ -82,14 +85,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <link rel="stylesheet" href="../assets/css/responsive.css">
 </head>
 <body>
+  <?php render_flash_notif(); ?>
   <div class="dashboard-user1">
-    <header class="detail-header" style="display: flex; align-items: center; padding: 16px 40px; border-bottom: 1px solid #E5E7EB; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
+    <header class="detail-header" style="display: flex; align-items: center; justify-content: space-between; padding: 16px 40px; border-bottom: 1px solid #E5E7EB; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
       <div class="logo-area" style="display: flex; align-items: center;">
         <div class="key" style="cursor:pointer; display: flex; align-items: center; justify-content: center; background-color: #81A6C6; width: 36px; height: 36px; border-radius: 8px; margin-right: 12px;" onclick="window.location.href='../index.php'">
           <img src="../assets/img/key.png" alt="Logo" style="width: 18px; filter: brightness(0) invert(1);">
         </div>
         <h1 class="logo-text" style="cursor:pointer; margin: 0; font-size: 1.15rem; font-weight: 700; color: #81A6C6; letter-spacing: -0.02em;" onclick="window.location.href='../index.php'">Kos Aqsya Residence</h1>
       </div>
+      <?php render_notif_bell($koneksi, 'penghuni', $id_user, '../'); ?>
     </header>
 
     <main class="dashboard-container" style="padding: 40px; max-width: 1000px; margin: 0 auto;">

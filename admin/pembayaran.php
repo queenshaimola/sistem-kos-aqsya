@@ -42,10 +42,10 @@ $total_ditolak = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT SUM(jml_bayar
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manajemen Pembayaran - Aqsya Kos</title>
-    <link rel="stylesheet" href="../assets/css/dashboard_admin.css">
-    <link rel="stylesheet" href="../assets/css/pembayaran.css">
+    <link rel="stylesheet" href="../assets/css/sidebar.css?v=4">
+    <link rel="stylesheet" href="../assets/css/pembayaran.css?v=5">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css?v=5">
 </head>
 
 <body>
@@ -54,14 +54,30 @@ $total_ditolak = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT SUM(jml_bayar
             <?php include 'sidebar.php'; ?>    
 
         <div class="main-content" style="flex: 1; min-height: 100vh; padding: 40px; box-sizing: border-box;">
-            <header>
+            <header style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
                 <div class="header-title">
                     <h1>Manajemen Pembayaran</h1>
                     <p>Kelola Data Pembayaran Kos-kosan</p>
                 </div>
+                <?php render_notif_bell($koneksi, 'admin', null, '../'); ?>
             </header>
 
             <section class="data-section">
+                <div class="income-summary">
+                    <div class="income-card lunas">
+                        <span class="label">Total Lunas</span>
+                        <h3>Rp <?= number_format($total_lunas, 0, ',', '.') ?></h3>
+                    </div>
+                    <div class="income-card pending">
+                        <span class="label">Total Pending</span>
+                        <h3>Rp <?= number_format($total_pending, 0, ',', '.') ?></h3>
+                    </div>
+                    <div class="income-card ditolak">
+                        <span class="label">Total Ditolak</span>
+                        <h3>Rp <?= number_format($total_ditolak, 0, ',', '.') ?></h3>
+                    </div>
+                </div>
+
                 <div class="action-bar">
                     <div class="search-box">
                         <i class="fas fa-search"></i>
@@ -100,10 +116,12 @@ $total_ditolak = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT SUM(jml_bayar
                                         <td>Rp <?= number_format($row['jml_bayar'], 0, ',', '.') ?></td>
                                         <td><?= ($row['tgl_transaksi'] && $row['tgl_transaksi'] != '0000-00-00') ? date('d M Y', strtotime($row['tgl_transaksi'])) : '-' ?></td>
                                         <td>
-                                            <?php if (!empty($row['bukti_transaksi'])) : ?>
-                                                <a href="../assets/uploads/<?= htmlspecialchars($row['bukti_transaksi']) ?>" target="_blank" style="color: #81A6C6; text-decoration: underline; font-size: 13px;">
+                                            <?php if (!empty($row['bukti_transaksi']) && $row['bukti_transaksi'] !== 'MENUNGGU_BAYAR') : ?>
+                                                <a href="javascript:void(0)" onclick='openStrukModal(<?= json_encode("../assets/uploads/" . $row["bukti_transaksi"]); ?>, <?= json_encode($row["nama"]); ?>)' style="color: #5B8FB9; text-decoration: none; font-size: 13px; font-weight: 600;">
                                                     <i class="fas fa-image"></i> Lihat Struk
                                                 </a>
+                                            <?php elseif ($row['bukti_transaksi'] === 'MENUNGGU_BAYAR') : ?>
+                                                <span style="color: #9CA3AF; font-size: 12px;">Belum Upload</span>
                                             <?php else : ?>
                                                 <span style="color: #999;">-</span>
                                             <?php endif; ?>
@@ -144,24 +162,44 @@ $total_ditolak = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT SUM(jml_bayar
                         </tbody>
                     </table>
                 </div>
-
-                <div class="income-summary">
-                    <div class="income-card lunas">
-                        <span class="label">Total Lunas</span>
-                        <h3>Rp <?= number_format($total_lunas, 0, ',', '.') ?></h3>
-                    </div>
-                    <div class="income-card pending">
-                        <span class="label">Total Pending</span>
-                        <h3>Rp <?= number_format($total_pending, 0, ',', '.') ?></h3>
-                    </div>
-                    <div class="income-card ditolak">
-                        <span class="label">Total Ditolak</span>
-                        <h3>Rp <?= number_format($total_ditolak, 0, ',', '.') ?></h3>
-                    </div>
-                </div>
             </section>
         </div>
     </div>
+
+    <!-- Modal Preview Struk -->
+    <div class="admin-modal-overlay" id="modalStruk">
+        <div class="admin-modal-box" style="max-width: 480px;">
+            <div class="admin-modal-header">
+                <div>
+                    <h2 id="strukModalTitle">Bukti Transfer</h2>
+                    <p>Preview bukti pembayaran yang diunggah penghuni.</p>
+                </div>
+                <button type="button" class="admin-modal-close" onclick="closeStrukModal()">&times;</button>
+            </div>
+            <div style="text-align: center; background: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px;">
+                <img id="strukModalImg" src="" alt="Bukti Transfer" style="max-width: 100%; max-height: 380px; border-radius: 8px; object-fit: contain; margin: 0 auto;">
+            </div>
+            <div class="admin-modal-actions">
+                <a id="strukModalNewTab" href="#" target="_blank" class="admin-btn-cancel" style="text-decoration: none;">Buka Tab Baru</a>
+                <button type="button" class="admin-btn-submit" onclick="closeStrukModal()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openStrukModal(imgSrc, nama) {
+            document.getElementById('strukModalTitle').textContent = 'Bukti Transfer - ' + nama;
+            document.getElementById('strukModalImg').src = imgSrc;
+            document.getElementById('strukModalNewTab').href = imgSrc;
+            document.getElementById('modalStruk').classList.add('open');
+        }
+        function closeStrukModal() {
+            document.getElementById('modalStruk').classList.remove('open');
+        }
+        document.getElementById('modalStruk').addEventListener('click', function(e) {
+            if (e.target === this) closeStrukModal();
+        });
+    </script>
 
     <script>
         const btnMenu = document.getElementById('btn-menu');

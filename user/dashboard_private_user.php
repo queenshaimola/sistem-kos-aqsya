@@ -1,6 +1,7 @@
 <?php
 session_start();
 include '../koneksi.php';
+include '../includes/notifikasi.php';
 /** @var mysqli $koneksi */
 
 
@@ -30,7 +31,7 @@ $no_telp = $data_customer['no_hp'] ?? '-'; // Perbaikan variabel biar gak typo n
 $booking = null;
 $keluhan = null;
 
-$query_booking = mysqli_query($koneksi, "SELECT pesanan.*, kamar.id_tipe, kamar.nomor_kamar, tipe_kamar.nama_tipe, tipe_kamar.harga, transaksi.tgl_masuk, transaksi.periode, transaksi.bukti_transaksi, transaksi.status_transaksi
+$query_booking = mysqli_query($koneksi, "SELECT pesanan.*, kamar.id_tipe, kamar.nomor_kamar, tipe_kamar.nama_tipe, tipe_kamar.harga, transaksi.tgl_masuk, transaksi.periode, transaksi.jml_bayar, transaksi.bukti_transaksi, transaksi.status_transaksi
     FROM pesanan 
     JOIN kamar ON pesanan.id_kamar = kamar.id_kamar 
     JOIN tipe_kamar ON kamar.id_tipe = tipe_kamar.id_tipe 
@@ -38,7 +39,7 @@ $query_booking = mysqli_query($koneksi, "SELECT pesanan.*, kamar.id_tipe, kamar.
     WHERE pesanan.no_ktp = '$no_ktp' 
       AND pesanan.status_pesanan IN ('lunas', 'pending', 'selesai', 'batal') 
     ORDER BY pesanan.id_pesanan DESC LIMIT 1");
-$booking = mysqli_fetch_assoc($query_booking); // <-- Tambahkan baris ini
+$booking = mysqli_fetch_assoc($query_booking);
 
 if (!empty($booking)) {
     $periode_bulan = (int)($booking['periode'] ?? 1);
@@ -108,14 +109,20 @@ if (!empty($booking) && $booking['status_pesanan'] == 'lunas') {
 </head>
 
 <body>
+    <?php render_flash_notif(); ?>
 
-    <header style="display: flex; align-items: center; padding: 16px 40px; border-bottom: 1px solid #E5E7EB; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
-        <div style="background-color: #81A6C6; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
-            <a href="../index.php" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;">
-                <img src="../assets/img/key.png" alt="Logo" style="width: 18px; filter: brightness(0) invert(1);">
-            </a>
+    <header style="display: flex; align-items: center; justify-content: space-between; padding: 16px 40px; border-bottom: 1px solid #E5E7EB; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
+        <div style="display: flex; align-items: center;">
+            <div style="background-color: #81A6C6; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+                <a href="../index.php" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;">
+                    <img src="../assets/img/key.png" alt="Logo" style="width: 18px; filter: brightness(0) invert(1);">
+                </a>
+            </div>
+            <h1 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #81A6C6; letter-spacing: -0.02em;">Kos Aqsya Residence</h1>
         </div>
-        <h1 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #81A6C6; letter-spacing: -0.02em;">Kos Aqsya Residence</h1>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <?php render_notif_bell($koneksi, 'penghuni', $id_user, '../'); ?>
+        </div>
     </header>
 
     <div class="main-content">
@@ -134,32 +141,34 @@ if (!empty($booking) && $booking['status_pesanan'] == 'lunas') {
 
         <h3>Pesanan Saya</h3>
         <?php if (!empty($no_ktp) && !empty($booking)) : ?>
+            <?php
+            $periode_bulan = max(1, (int)($booking['periode'] ?? 1));
+            $tgl_masuk_val = (!empty($booking['tgl_masuk']) && $booking['tgl_masuk'] !== '0000-00-00') ? $booking['tgl_masuk'] : $booking['tgl_pesan'];
+            $tgl_masuk_dt  = new DateTime($tgl_masuk_val);
+            $tgl_selesai   = clone $tgl_masuk_dt;
+            $tgl_selesai->modify('+' . $periode_bulan . ' month');
+            $total_tagihan_pesanan = (!empty($booking['jml_bayar']) && (float)$booking['jml_bayar'] > 0)
+                ? (float)$booking['jml_bayar']
+                : ((float)($booking['harga'] ?? 0) * $periode_bulan);
+            if (!empty($booking['tgl_masuk']) && $booking['tgl_masuk'] !== '0000-00-00') {
+                $today     = new DateTime();
+                $diff      = $today->diff($tgl_selesai);
+                $sisa_hari = (int)$diff->format('%r%a');
+            } else {
+                $sisa_hari = null;
+            }
+            ?>
             <div class="card-box">
                 <div class="card-top">
                     <div>
                         <div class="booking-id">Booking #<?= $booking['id_pesanan']; ?></div>
                         <div class="booking-date">
                             <i class="far fa-calendar"></i>
-                            <?php
-                            if (!empty($booking)) {
-                                $periode_bulan = (int)($booking['periode'] ?? 1);
-                                $tgl_masuk = $booking['tgl_masuk'];
-
-                                // Cek apakah data tgl_masuk sudah ada (berarti sudah disetujui admin/sudah lunas)
-                                if (!empty($tgl_masuk)) {
-                                    $tgl_masuk_dt = new DateTime($tgl_masuk);
-                                    $tgl_selesai = clone $tgl_masuk_dt;
-                                    $tgl_selesai->modify('+' . $periode_bulan . ' month');
-
-                                    $today = new DateTime();
-                                    $diff = $today->diff($tgl_selesai);
-                                    $sisa_hari = (int)$diff->format('%r%a');
-                                } else {
-                                    // Kalau belum disetujui, set null agar tidak muncul di tampilan
-                                    $sisa_hari = null;
-                                }
-                            }
-                            ?>
+                            <span>
+                                Check-in: <?= $tgl_masuk_dt->format('d M Y'); ?> &bull;
+                                Check-out: <?= $tgl_selesai->format('d M Y'); ?> &bull;
+                                Durasi: <?= $periode_bulan; ?> Bulan
+                            </span>
                         </div>
                     </div>
                     <?php
@@ -205,8 +214,11 @@ if (!empty($booking) && $booking['status_pesanan'] == 'lunas') {
                         <div class="info-value"><?= htmlspecialchars($booking['nama_tipe'] . ' - ' . $booking['nomor_kamar']); ?></div>
                     </div>
                     <div>
-                        <div class="info-label">Total Price</div>
-                        <div class="info-value price-value">Rp <?= number_format((float)($booking['harga'] ?? 0), 0, ',', '.'); ?></div>
+                        <div class="info-label">Total Price (<?= $periode_bulan; ?> Bulan)</div>
+                        <div class="info-value price-value">Rp <?= number_format($total_tagihan_pesanan, 0, ',', '.'); ?></div>
+                        <?php if ($periode_bulan > 1) : ?>
+                            <div style="font-size: 11px; color: #6B7280;">Rp <?= number_format((float)($booking['harga'] ?? 0), 0, ',', '.'); ?> / bln &times; <?= $periode_bulan; ?></div>
+                        <?php endif; ?>
                     </div>
 
                     <div style="margin-top: 15px; margin-bottom: 10px; font-size: 12px; font-weight: 600; color: #6B7280; background: #F3F4F6; padding: 4px 8px; border-radius: 6px; width: fit-content;">
@@ -251,7 +263,7 @@ if (!empty($booking) && $booking['status_pesanan'] == 'lunas') {
                         <div>
                             <i class="fas fa-times-circle"></i> <strong>Pengajuan / Pembayaran Anda ditolak oleh admin.</strong> Silakan lakukan pemesanan ulang untuk memilih kamar yang tersedia.
                         </div>
-                        <a href="dashboard_user.php" style="background: #DC2626; color: white; text-decoration: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 13px; white-space: nowrap;">
+                        <a href="../index.php" style="background: #DC2626; color: white; text-decoration: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 13px; white-space: nowrap;">
                             <i class="fas fa-redo"></i> Booking Ulang
                         </a>
                     </div>
@@ -451,10 +463,4 @@ if (!empty($booking) && $booking['status_pesanan'] == 'lunas') {
     </a>
 
 </body>
-</html>
-
-</body>
-
-</body>
-
 </html>

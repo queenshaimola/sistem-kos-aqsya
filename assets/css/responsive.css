@@ -26,7 +26,9 @@ input, select, textarea { max-width: 100%; }
     .data-grid,
     .frame-parent4,
     .order-summary,
-    .income-summary { grid-template-columns: repeat(2, 1fr) !important; }
+    .income-summary,
+    .summary-container,
+    .kamar-summary-row { grid-template-columns: repeat(2, 1fr) !important; }
 
     /* halaman detail & booking: 2 kolom -> 1 kolom */
     .detail-grid { grid-template-columns: 1fr !important; }
@@ -55,19 +57,34 @@ input, select, textarea { max-width: 100%; }
         box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
         flex-direction: column;
     }
-    .sidebar-logo { padding: 14px 20px !important; }
+    .sidebar-logo {
+        padding: 12px 18px !important;
+        justify-content: space-between !important;
+    }
+    .sidebar-admin:not(.expand) .sidebar-brand-icon {
+        display: flex !important;
+    }
     .sidebar-admin .nav-icons { display: none !important; }
     .sidebar-admin.expand .nav-icons {
         display: flex !important;
         flex-direction: column;
-        gap: 0 !important;
+        gap: 4px !important;
         margin-top: 0 !important;
-        padding-bottom: 10px;
+        padding: 6px 10px 12px !important;
         overflow-y: auto;
     }
     .sidebar-admin .menu-text,
     .sidebar-admin .logo-text { display: inline-block !important; }
-    .sidebar-admin .nav-link { padding: 12px 25px; }
+    .sidebar-admin .nav-link {
+        padding: 12px 16px !important;
+        justify-content: flex-start !important;
+    }
+    .sidebar-admin .nav-link span:not(.menu-text) {
+        position: static !important;
+        margin-left: auto !important;
+        font-size: 11px !important;
+        padding: 2px 7px !important;
+    }
 
     /* ===== AREA KONTEN ===== */
     .main-content {
@@ -79,10 +96,10 @@ input, select, textarea { max-width: 100%; }
     .content-header h1,
     .dashboard-title { font-size: 24px !important; }
 
-    /* Header halaman (judul + tombol) numpuk ke bawah */
+    /* Header halaman (judul + tombol) */
     .header-top,
-    .main-content > header,
     .header-actions { flex-direction: column; align-items: stretch !important; gap: 12px; }
+    .main-content > header:not(.header-top) { flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 10px; }
     .header-actions form,
     .header-actions a { width: 100% !important; justify-content: center; }
     .header-actions form { flex-wrap: wrap; }
@@ -103,7 +120,8 @@ input, select, textarea { max-width: 100%; }
     .info-panel, .booking-card, .info-card, .card-box {
         box-sizing: border-box; max-width: 100%; min-width: 0;
     }
-    .summary-container { flex-direction: column; gap: 12px; }
+    .summary-container { grid-template-columns: 1fr !important; }
+    .kamar-summary-row { grid-template-columns: 1fr !important; }
     .summary-card { width: 100%; }
 
     /* Semua grid jadi 1 kolom */
@@ -119,11 +137,12 @@ input, select, textarea { max-width: 100%; }
     .info-panel { min-height: auto; padding: 20px; }
 
     /* Tabel: tetap bisa digeser, kolom tidak gepeng */
+    .table-container { padding: 16px !important; border-radius: 14px !important; }
     .table-container table { min-width: 650px; }
-    .kamar-table th, .kamar-table td { width: auto !important; }
+    .kamar-table th, .kamar-table td { width: auto !important; padding: 12px 10px !important; }
 
     /* Modal */
-    .modal-box { width: 92% !important; max-width: 450px; }
+    .modal-box, .admin-modal-box { width: 94% !important; max-width: 450px; padding: 20px; }
 
     /* ===== FORM TAMBAH / EDIT (tambah_kamar.css) ===== */
     .form-container { padding: 25px 18px; }
@@ -175,6 +194,8 @@ input, select, textarea { max-width: 100%; }
 
     /* ===== PENGADUAN ===== */
     .main-content[style*="max-width"] { max-width: 100% !important; }
+    .dashboard-container { padding: 20px 14px !important; }
+    .dash-card { padding: 20px 16px !important; }
 }
 
 /* ---------- 4. HP KECIL (<= 480px) ---------- */
@@ -183,10 +204,14 @@ input, select, textarea { max-width: 100%; }
     .hero-section { height: 460px !important; }
     .hero-content h1 { font-size: 24px !important; }
     .grid-info { grid-template-columns: 1fr 1fr !important; gap: 10px; }
+    .modal-grid-2 { grid-template-columns: 1fr !important; }
     .button-masuk, .button-daftar { padding: 7px 14px !important; font-size: 13px; }
     .btn-primary, .btn-pesan { font-size: 15px; }
     .kamar-tersedia { font-size: 20px; }
-    .form-header h2 { font-size: 22px; }
+    .form-header h2 { font-size: 20px; }
+    .admin-modal-actions { flex-direction: column-reverse; }
+    .admin-modal-actions button,
+    .admin-modal-actions a { width: 100%; text-align: center; }
 }
 
 /* ---------- 5. Cetak: jangan kena aturan layar kecil ---------- */

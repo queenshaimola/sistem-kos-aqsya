@@ -1,6 +1,7 @@
 <?php
 session_start();
 include "koneksi.php";
+include "includes/notifikasi.php";
 /** @var mysqli $koneksi */
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -12,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $kontak_keluarga = mysqli_real_escape_string($koneksi, $_POST['kontak_keluarga'] ?? '');
     $id_user         = (int)($_SESSION['id_user'] ?? 0);
     $tgl_masuk       = mysqli_real_escape_string($koneksi, $_POST['tgl_masuk'] ?? date('Y-m-d'));
-    $periode         = (int)($_POST['periode'] ?? 1);
+    $periode         = max(1, (int)($_POST['periode'] ?? 1));
     $harga_satuan    = (int)($_POST['harga_satuan'] ?? 0);
     $total_bayar     = $harga_satuan * $periode;
     $id_kamar        = (int)($_POST['id_kamar'] ?? 0);
@@ -30,9 +31,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($id_kamar <= 0) {
-        echo "<script>alert('Maaf, kamar sedang penuh!'); window.location='index.php';</script>";
+        set_flash_notif('Maaf, kamar sedang penuh!', 'error');
+        header("Location: index.php");
         exit;
     }
+
+    $q_no_kmr = mysqli_query($koneksi, "SELECT k.nomor_kamar, tk.nama_tipe FROM kamar k JOIN tipe_kamar tk ON k.id_tipe = tk.id_tipe WHERE k.id_kamar = '$id_kamar'");
+    $info_kmr = mysqli_fetch_assoc($q_no_kmr);
+    $label_kmr = $info_kmr ? ($info_kmr['nama_tipe'] . ' ' . $info_kmr['nomor_kamar']) : ("Kamar #" . $id_kamar);
 
     $tgl_skrg = date('Y-m-d');
 
@@ -48,7 +54,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // 4. Kunci kamar sementara jadi 'booking'
     mysqli_query($koneksi, "UPDATE kamar SET status_kamar = 'booking' WHERE id_kamar = '$id_kamar'");
 
-    echo "<script>alert('Pengajuan pesanan berhasil dikirim! Menunggu persetujuan admin sebelum lanjut ke pembayaran.'); window.location='user/dashboard_private_user.php';</script>";
+    // Notifikasi ke Admin & User
+    add_db_notif($koneksi, 'admin', null, 'Pesanan Baru #' . $id_pesanan, "$nama mengajukan pemesanan $label_kmr ($periode bulan).", 'info', 'admin/pesanan.php');
+    if ($id_user > 0) {
+        add_db_notif($koneksi, 'penghuni', $id_user, 'Pesanan Dikirim #' . $id_pesanan, "Pengajuan $label_kmr ($periode bulan) menunggu persetujuan admin.", 'info', 'user/dashboard_private_user.php');
+    }
+
+    set_flash_notif('Pengajuan pesanan berhasil dikirim! Menunggu persetujuan admin sebelum lanjut ke pembayaran.', 'success');
+    header("Location: user/dashboard_private_user.php");
+    exit;
 } else {
     header("Location: index.php");
 }

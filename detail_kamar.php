@@ -3,10 +3,12 @@
 session_start();
 
 include "koneksi.php";
+include "includes/notifikasi.php";
 /** @var mysqli $koneksi */
 
 // 2. TANGKAP ID TIPE SECARA DINAMIS DARI PARAMETER URL (?id_tipe=...)
 $id_tipe = $_GET['id_tipe'] ?? null;
+$id_kamar_req = (int)($_GET['id_kamar'] ?? 0);
 
 if ($id_tipe) {
     $id_tipe = mysqli_real_escape_string($koneksi, $id_tipe);
@@ -56,6 +58,9 @@ if (isset($_SESSION['id_user'])) {
         $sudah_punya_kamar = true;
     }
 }
+
+$q_tersedia_tipe = mysqli_query($koneksi, "SELECT COUNT(*) AS jml FROM kamar WHERE id_tipe = '$id_tipe' AND status_kamar = 'kosong'");
+$jml_tersedia_tipe = (int)(mysqli_fetch_assoc($q_tersedia_tipe)['jml'] ?? 0);
 
 // 6. AMBIL DESKRIPSI, UKURAN & FASILITAS LANGSUNG DARI DATABASE
 $txt_deskripsi = !empty($data['deskripsi'])
@@ -118,14 +123,18 @@ foreach ($fasilitas_raw as $item) {
 </head>
 
 <body>
+    <?php render_flash_notif(); ?>
     <div class="dashboard-user1 detail-page">
-        <header class="detail-header">
-            <div class="logo-area">
+        <header class="detail-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <a href="index.php" class="logo-area" style="text-decoration: none; display: flex; align-items: center;">
                 <div class="key">
                     <img src="assets/img/key.png" alt="Logo" class="icon" style="width: 24px; height: 24px; filter: brightness(0) invert(1);">
                 </div>
                 <h1 class="logo-text">Kos Aqsya Residence</h1>
-            </div>
+            </a>
+            <?php if (isset($_SESSION['id_user'])) : ?>
+                <?php render_notif_bell($koneksi, $_SESSION['akses'] ?? 'penghuni', (int)$_SESSION['id_user'], ''); ?>
+            <?php endif; ?>
         </header>
 
         <main class="detail-container">
@@ -279,19 +288,25 @@ foreach ($fasilitas_raw as $item) {
                             <?php if ($sudah_punya_kamar) : ?>
                                 <button class="btn-pesan"
                                     style="background: #ef4444; color: white; cursor: not-allowed;"
-                                    onclick="alert('Anda tidak bisa memesan lagi! Akun Anda terdeteksi memiliki pesanan kos yang masih aktif.')" disabled>
+                                    onclick="window.showAppToast && window.showAppToast('Anda tidak bisa memesan lagi! Akun Anda memiliki pesanan kos yang masih aktif.', 'warning')" disabled>
                                     Sudah Memiliki Kamar
                                 </button>
-                            <?php else : ?>
+                            <?php elseif ($jml_tersedia_tipe <= 0) : ?>
                                 <button class="btn-pesan"
-                                    onclick="window.location.href='booking.php?id_tipe=<?php echo $id_tipe; ?>'"
+                                    style="background: #9CA3AF; color: white; cursor: not-allowed;" disabled>
+                                    Kamar Tipe Ini Penuh
+                                </button>
+                            <?php else : ?>
+                                <?php $booking_url = 'booking.php?id_tipe=' . urlencode((string)$id_tipe) . ($id_kamar_req > 0 ? '&id_kamar=' . $id_kamar_req : ''); ?>
+                                <button class="btn-pesan"
+                                    onclick="window.location.href='<?php echo $booking_url; ?>'"
                                     style="cursor: pointer;">
                                     Pesan Sekarang
                                 </button>
                             <?php endif; ?>
                         <?php else : ?>
                             <button class="btn-pesan"
-                                onclick="alert('Silakan login terlebih dahulu untuk melakukan pemesanan!'); window.location.href='login.php';"
+                                onclick="window.location.href='login.php?pesan=wajib_login'"
                                 style="cursor: pointer; background: #6c757d;">
                                 Login untuk Memesan
                             </button>

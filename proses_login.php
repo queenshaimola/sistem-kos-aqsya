@@ -1,11 +1,12 @@
 <?php
 session_start();
 include 'koneksi.php';
+include 'includes/notifikasi.php';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     $email = mysqli_real_escape_string($koneksi, $_POST['email']);
-    $password = mysqli_real_escape_string($koneksi, $_POST['password']);
+    $password = $_POST['password'] ?? '';
 
     $query = "SELECT * FROM user WHERE email='$email'";
     $result = mysqli_query($koneksi, $query);
@@ -14,13 +15,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         $row = mysqli_fetch_assoc($result);
 
-        // cek password
-        if ($password == $row['password']) {
+        // cek password (mendukung password_hash maupun plaintext lama)
+        if (password_verify($password, $row['password']) || $password == $row['password']) {
 
             // SESSION
             $_SESSION['id_user'] = $row['id_user'];
             $_SESSION['akses'] = $row['akses'];
             $_SESSION['nama']    = $row['nama'];
+
+            set_flash_notif('Selamat datang kembali, ' . $row['nama'] . '!', 'success', 'Login Berhasil');
 
             if ($row['akses'] == 'admin') {
 
@@ -34,17 +37,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
             exit;
         } else {
-
-            echo "<script>
-                    alert('Password salah!');
-                    window.location.href='login.php';
-                  </script>";
+            set_flash_notif('Password yang Anda masukkan salah!', 'error', 'Login Gagal');
+            header("Location: login.php");
+            exit;
         }
     } else {
-
-        echo "<script>
-                alert('Email tidak terdaftar!');
-                window.location.href='login.php';
-              </script>";
+        set_flash_notif('Email tidak terdaftar!', 'error', 'Login Gagal');
+        header("Location: login.php");
+        exit;
     }
 }

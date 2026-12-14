@@ -151,11 +151,11 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin </title>
-    <link rel="stylesheet" href="../assets/css/sidebar.css">
-    <link rel="stylesheet" href="../assets/css/dashboard_admin.css?v=2">
+    <link rel="stylesheet" href="../assets/css/sidebar.css?v=4">
+    <link rel="stylesheet" href="../assets/css/dashboard_admin.css?v=4">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css?v=4">
 </head>
 
 <body>
@@ -165,16 +165,21 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
             <?php include 'sidebar.php'; ?>
 
         <main class="main-content">
-            <header class="content-header">
-                <h1>DASHBOARD</h1>
-                <p>Ringkasan Manajemen Kos Anda</p>
+            <header class="content-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                <div>
+                    <h1>DASHBOARD</h1>
+                    <p>Ringkasan Manajemen Kos Anda</p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <?php render_notif_bell($koneksi, 'admin', null, '../'); ?>
+                </div>
             </header>
 
 
 
             <section class="stats-row">
                 <!-- Total Kamar -->
-                <div class="card-stat">
+                <a href="kamar.php" class="card-stat" title="Lihat Manajemen Kamar">
                     <div class="stat-text">
                         <span>Total Kamar</span>
                         <h3><?php echo $total_kamar; ?></h3>
@@ -183,10 +188,10 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
                     <div class="stat-icon-box blue">
                         <img src="../assets/img/key.png" alt="" style="width: 25px;">
                     </div>
-                </div>
+                </a>
 
                 <!-- Total Penghuni -->
-                <div class="card-stat">
+                <a href="penghuni.php" class="card-stat" title="Lihat Manajemen Penghuni">
                     <div class="stat-text">
                         <span>Total Penghuni</span>
                         <h3><?php echo $total_user; ?></h3>
@@ -196,10 +201,10 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
                     <div class="stat-icon-box blue">
                         <img src="../assets/img/tamu.png" alt="" style="width: 25px;">
                     </div>
-                </div>
+                </a>
 
                 <!-- Pendapatan -->
-                <div class="card-stat">
+                <a href="pembayaran.php?status=Lunas" class="card-stat" title="Lihat Pembayaran Lunas">
                     <div class="stat-text">
                         <span>Pembayaran Bulan Ini</span>
                         <h3>Rp <?php echo number_format($total_pendapatan, 0, ',', '.'); ?></h3>
@@ -207,10 +212,10 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
                         <small><?php echo $jml_lunas; ?> dari <?php echo $total_tagihan; ?> lunas</small>
                     </div>
                     <div class="stat-icon-box beige">$</div>
-                </div>
+                </a>
 
                 <!-- Tunggakan -->
-                <div class="card-stat">
+                <a href="pembayaran.php?status=Pending" class="card-stat" title="Lihat Pembayaran Pending / Tunggakan">
                     <div class="stat-text">
                         <span>Total Tunggakan</span>
                         <h3 style="color: #333;">Rp <?php echo number_format($total_tunggakan, 0, ',', '.'); ?></h3>
@@ -218,12 +223,15 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
                         <small><?php echo $jml_tunggak; ?> Penghuni Belum Bayar</small>
                     </div>
                     <div class="stat-icon-box orange">!</div>
-                </div>
+                </a>
             </section>
 
             <section class="data-grid">
                 <div class="info-panel">
-                    <h4>Pembayaran Terbaru</h4>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h4 style="margin-bottom: 0;">Pembayaran Terbaru</h4>
+                        <a href="pembayaran.php" style="font-size: 12px; color: #81A6C6; text-decoration: none; font-weight: 600;">Lihat Semua &rarr;</a>
+                    </div>
 
                     <?php
                     if (mysqli_num_rows($result_pembayaran) > 0) {
@@ -238,7 +246,7 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
                             // Format Tanggal (Pastiin kolomnya sesuai, di database lu adanya tgl_pesan)
                             $tanggal = date('d M Y', strtotime($row['tgl_pesan']));
                     ?>
-                            <div class="data-item">
+                            <div class="data-item" onclick="window.location.href='pembayaran.php'" style="cursor: pointer;">
                                 <div class="item-info">
                                     <strong><?php echo htmlspecialchars($row['nama']); ?></strong>
                                     <span><?php echo $row['nama_tipe']; ?> • <?php echo $tanggal; ?></span>
@@ -260,7 +268,10 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
                 </div>
 
                 <div class="info-panel">
-                    <h4>Kontrak Akan Berakhir</h4>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h4 style="margin-bottom: 0;">Kontrak Akan Berakhir</h4>
+                        <a href="laporan.php" style="font-size: 12px; color: #81A6C6; text-decoration: none; font-weight: 600;">Lihat Laporan &rarr;</a>
+                    </div>
 
                     <?php
                     if (mysqli_num_rows($result_kontrak) > 0) {
@@ -271,7 +282,7 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
 
                             $badge_color = ($sisa <= 7) ? 'danger' : 'info';
                     ?>
-                            <div class="data-item">
+                            <div class="data-item" onclick="window.location.href='laporan.php'" style="cursor: pointer;">
                                 <div class="item-info">
                                     <strong><?php echo htmlspecialchars($kontrak['nama']); ?></strong>
                                     <span><?php echo $kontrak['nama_tipe']; ?></span>
@@ -300,20 +311,23 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
                 </div>
 
                 <div class="info-panel">
-                    <h4>Pengaduan Terbaru</h4>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h4 style="margin-bottom: 0;">Pengaduan Terbaru</h4>
+                        <a href="pengaduan.php" style="font-size: 12px; color: #81A6C6; text-decoration: none; font-weight: 600;">Lihat Semua &rarr;</a>
+                    </div>
                     <?php
                     while ($adu = mysqli_fetch_assoc($result_pengaduan)) {
                         // Logika penentuan warna badge
                         $status = $adu['status_pengaduan'];
-                        if ($status == 'Selesai') {
+                        if (strtolower($status) == 'selesai') {
                             $badge_class = 'success'; // Hijau
-                        } elseif ($status == 'Diproses') {
+                        } elseif (strtolower($status) == 'proses' || strtolower($status) == 'diproses') {
                             $badge_class = 'info';    // Biru
                         } else {
                             $badge_class = 'warning'; // Kuning (Terbaru/Pending)
                         }
                     ?>
-                        <div class="data-item">
+                        <div class="data-item" onclick="window.location.href='pengaduan.php'" style="cursor: pointer;">
                             <div class="item-info">
                                 <strong><?php echo htmlspecialchars($adu['deskripsi']); ?></strong>
                                 <span><?php echo $adu['nama_tipe'] . " - " . htmlspecialchars($adu['nama']); ?></span>
@@ -321,7 +335,7 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
                             <div class="item-status">
                                 <span><?php echo date('d M Y', strtotime($adu['tgl_lapor'])); ?></span>
                                 <span class="badge <?php echo $badge_class; ?>">
-                                    <?php echo $status; ?>
+                                    <?php echo ucfirst($status); ?>
                                 </span>
                             </div>
                         </div>
@@ -329,8 +343,6 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
                 </div>
             </section>
         </main>
-    </div>
-    </main>
     </div>
 
     <script>

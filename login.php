@@ -1,4 +1,8 @@
 
+<?php
+session_start();
+include 'includes/notifikasi.php';
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -12,6 +16,7 @@
     <link rel="stylesheet" href="assets/css/responsive.css">
 </head>
 <body>
+    <?php render_flash_notif(); ?>
 
     <div class="login-card">
         <h2>Masuk</h2>

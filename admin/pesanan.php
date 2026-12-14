@@ -55,10 +55,10 @@ $total_pending   = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pesanan - Aqsya Kos</title>
-    <link rel="stylesheet" href="../assets/css/sidebar.css">
-    <link rel="stylesheet" href="../assets/css/pesanan.css">
+    <link rel="stylesheet" href="../assets/css/sidebar.css?v=4">
+    <link rel="stylesheet" href="../assets/css/pesanan.css?v=5">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css?v=5">
 </head>
 
 <body>
@@ -67,12 +67,39 @@ $total_pending   = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as
         <?php include 'sidebar.php'; ?>
 
         <div class="main-content">
-            <header>
+            <header style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
                 <div class="header-title">
                     <h1>Manajemen Pesanan</h1>
                     <p>Kelola Data Pesanan Kos-kosan</p>
                 </div>
+                <?php render_notif_bell($koneksi, 'admin', null, '../'); ?>
             </header>
+
+            <div class="order-summary" style="margin-top: 24px; margin-bottom: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                <div class="summary-card total">
+                    <div class="card-content">
+                        <span class="label">Total Pesanan</span>
+                        <h3><?= $total_pesanan ?></h3>
+                    </div>
+                    <div class="card-icon blue"><i class="fas fa-shopping-cart"></i></div>
+                </div>
+
+                <div class="summary-card disetujui">
+                    <div class="card-content">
+                        <span class="label">Disetujui</span>
+                        <h3><?= $total_disetujui ?></h3>
+                    </div>
+                    <div class="card-icon green"><i class="fas fa-check-double"></i></div>
+                </div>
+
+                <div class="summary-card waiting">
+                    <div class="card-content">
+                        <span class="label">Menunggu Persetujuan</span>
+                        <h3><?= $total_pending ?></h3>
+                    </div>
+                    <div class="card-icon orange"><i class="fas fa-clock"></i></div>
+                </div>
+            </div>
 
             <div class="action-bar">
                 <div class="search-box">
@@ -164,32 +191,6 @@ $total_pending   = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as
                         <?php endif; ?>
                     </tbody>
                 </table>
-            </div>
-
-            <div class="order-summary" style="margin-top: 30px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
-                <div class="summary-card total">
-                    <div class="card-content">
-                        <span class="label">Total Pesanan</span>
-                        <h3><?= $total_pesanan ?></h3>
-                    </div>
-                    <div class="card-icon blue"><i class="fas fa-shopping-cart"></i></div>
-                </div>
-
-                <div class="summary-card disetujui">
-                    <div class="card-content">
-                        <span class="label">Disetujui</span>
-                        <h3><?= $total_disetujui ?></h3>
-                    </div>
-                    <div class="card-icon green"><i class="fas fa-check-double"></i></div>
-                </div>
-
-                <div class="summary-card waiting">
-                    <div class="card-content">
-                        <span class="label">Menunggu Persetujuan</span>
-                        <h3><?= $total_pending ?></h3>
-                    </div>
-                    <div class="card-icon orange"><i class="fas fa-clock"></i></div>
-                </div>
             </div>
         </div>
     </div>
