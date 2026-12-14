@@ -14,12 +14,9 @@ $tahun_ini = date('Y');
 $query_all = mysqli_query($koneksi, "SELECT COUNT(*) as total FROM kamar");
 $total_kamar = mysqli_fetch_assoc($query_all)['total'] ?? 0;
 
-// 2. Hitung jumlah kamar yang statusnya memang sudah terisi/booked
-// Note: Sesuaikan kata 'Terisi' dengan string status yang lu pakai di database (misal 'Penuh' atau 'Terisi')
 $query_terisi = mysqli_query($koneksi, "SELECT COUNT(*) as total FROM kamar WHERE status_kamar = 'Terisi'");
 $total_terisi = mysqli_fetch_assoc($query_terisi)['total'] ?? 0;
 
-// 3. LOGIKA OTOMATIS: Kamar kosong adalah sisa dari total kamar dikurangi yang terisi
 $total_kosong = $total_kamar - $total_terisi;
 
 $query_user = mysqli_query($koneksi, "SELECT COUNT(DISTINCT no_ktp) as total FROM kamar WHERE no_ktp IS NOT NULL AND no_ktp != ''");
@@ -38,7 +35,6 @@ $query_pendapatan = mysqli_query($koneksi, "
     WHERE p.status_pesanan = 'lunas' OR t.status_transaksi = 'lunas'");
 $total_pendapatan = mysqli_fetch_assoc($query_pendapatan)['total'] ?? 0;
 
-// 1. Hitung statistik pembayaran lunas vs total tagihan
 $query_stat_bayar = mysqli_query($koneksi, "
     SELECT 
         SUM(CASE WHEN p.status_pesanan = 'lunas' OR t.status_transaksi = 'lunas' THEN 1 ELSE 0 END) as lunas,
@@ -49,7 +45,6 @@ $stat_bayar    = mysqli_fetch_assoc($query_stat_bayar);
 $jml_lunas     = $stat_bayar['lunas'] ?? 0;
 $total_tagihan = $stat_bayar['total_tagihan'] ?? 0;
 
-// 2. Hitung total rupiah tunggakan (Pesanan pending + Kontrak aktif lewat jatuh tempo)
 $query_tunggakan = mysqli_query($koneksi, "
     SELECT 
         (SELECT IFNULL(SUM(IFNULL(t.jml_bayar, tk.harga)), 0)
@@ -178,7 +173,6 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
 
 
             <section class="stats-row">
-                <!-- Total Kamar -->
                 <a href="kamar.php" class="card-stat" title="Lihat Manajemen Kamar">
                     <div class="stat-text">
                         <span>Total Kamar</span>
@@ -190,12 +184,10 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
                     </div>
                 </a>
 
-                <!-- Total Penghuni -->
-                <a href="penghuni.php" class="card-stat" title="Lihat Manajemen Penghuni">
+]                <a href="penghuni.php" class="card-stat" title="Lihat Manajemen Penghuni">
                     <div class="stat-text">
                         <span>Total Penghuni</span>
                         <h3><?php echo $total_user; ?></h3>
-                        <!-- Menampilkan jumlah user baru berdasarkan tgl_pesan bulan ini -->
                         <small><?php echo $user_baru; ?> baru bulan ini</small>
                     </div>
                     <div class="stat-icon-box blue">
@@ -203,23 +195,19 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
                     </div>
                 </a>
 
-                <!-- Pendapatan -->
                 <a href="pembayaran.php?status=Lunas" class="card-stat" title="Lihat Pembayaran Lunas">
                     <div class="stat-text">
                         <span>Pembayaran Bulan Ini</span>
                         <h3>Rp <?php echo number_format($total_pendapatan, 0, ',', '.'); ?></h3>
-                        <!-- Menampilkan ratio pembayaran lunas dari total tagihan bulan ini -->
                         <small><?php echo $jml_lunas; ?> dari <?php echo $total_tagihan; ?> lunas</small>
                     </div>
                     <div class="stat-icon-box beige">$</div>
                 </a>
 
-                <!-- Tunggakan -->
                 <a href="pembayaran.php?status=Pending" class="card-stat" title="Lihat Pembayaran Pending / Tunggakan">
                     <div class="stat-text">
                         <span>Total Tunggakan</span>
                         <h3 style="color: #333;">Rp <?php echo number_format($total_tunggakan, 0, ',', '.'); ?></h3>
-                        <!-- Menampilkan jumlah penghuni unik yang masih punya tunggakan -->
                         <small><?php echo $jml_tunggak; ?> Penghuni Belum Bayar</small>
                     </div>
                     <div class="stat-icon-box orange">!</div>
@@ -237,13 +225,11 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
                     if (mysqli_num_rows($result_pembayaran) > 0) {
                         while ($row = mysqli_fetch_assoc($result_pembayaran)) {
 
-                            // SINKRONISASI ERD: Cek berdasarkan teks enum di database ('lunas' atau 'pending')
                             $is_lunas = ($row['status_pesanan'] == 'lunas' || ($row['status_transaksi'] ?? '') == 'lunas');
 
                             $status_class = $is_lunas ? 'success' : 'warning';
                             $status_label = $is_lunas ? 'Lunas' : 'Pending';
 
-                            // Format Tanggal (Pastiin kolomnya sesuai, di database lu adanya tgl_pesan)
                             $tanggal = date('d M Y', strtotime($row['tgl_pesan']));
                     ?>
                             <div class="data-item" onclick="window.location.href='pembayaran.php'" style="cursor: pointer;">
@@ -276,7 +262,6 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
                     <?php
                     if (mysqli_num_rows($result_kontrak) > 0) {
                         while ($kontrak = mysqli_fetch_assoc($result_kontrak)) {
-                            // Mengambil tanggal dari hasil perhitungan SQL
                             $tgl_berakhir = date('d F Y', strtotime($kontrak['tgl_habis']));
                             $sisa = (int)$kontrak['sisa_hari'];
 
@@ -317,14 +302,13 @@ $result_pengaduan = mysqli_query($koneksi, $query_pengaduan);
                     </div>
                     <?php
                     while ($adu = mysqli_fetch_assoc($result_pengaduan)) {
-                        // Logika penentuan warna badge
                         $status = $adu['status_pengaduan'];
                         if (strtolower($status) == 'selesai') {
-                            $badge_class = 'success'; // Hijau
+                            $badge_class = 'success';
                         } elseif (strtolower($status) == 'proses' || strtolower($status) == 'diproses') {
-                            $badge_class = 'info';    // Biru
+                            $badge_class = 'info';   
                         } else {
-                            $badge_class = 'warning'; // Kuning (Terbaru/Pending)
+                            $badge_class = 'warning';
                         }
                     ?>
                         <div class="data-item" onclick="window.location.href='pengaduan.php'" style="cursor: pointer;">
